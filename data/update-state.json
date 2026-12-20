@@ -1,5 +1,5 @@
 {
- "lastNotice": 4100,
+ "lastNotice": 4101,
  "found": {
   "cse": {
    "class": {
@@ -18,6 +18,52 @@
     "notice": 4093,
     "title": "Final Examination Seat Plan (Fall-2026)",
     "file": "https://webbackend.daffodilvarsity.edu.bd/noticeFile/seat-plan-fall-2026-735b131e52.pdf",
+    "date": "2026-12-20"
+   }
+  },
+  "swe": {
+   "class": {
+    "notice": 4014,
+    "title": "[B.Sc. in SWE] Class Routine (V5)",
+    "file": "https://webbackend.daffodilvarsity.edu.bd/noticeFile/swe-routine-fall-2026-student-version05-14d5a45ef6.xlsx",
+    "date": "2026-12-20"
+   }
+  },
+  "itm": {
+   "class": {
+    "notice": 4002,
+    "title": "Class routine fall 2026",
+    "file": "https://webbackend.daffodilvarsity.edu.bd/noticeFile/v4-itm-routine-fall-2026-ce9226cec4.pdf",
+    "date": "2026-12-20"
+   }
+  },
+  "mct": {
+   "exam": {
+    "notice": 4085,
+    "title": "Final Examination Routine Fall-2026",
+    "file": "https://webbackend.daffodilvarsity.edu.bd/noticeFile/final-examination-routine-fall-2026-mct-019b22f2e9.pdf",
+    "date": "2026-12-20"
+   }
+  },
+  "eee": {
+   "exam": {
+    "notice": 4074,
+    "title": "Final Exam Routine-Fall 2026",
+    "file": "https://webbackend.daffodilvarsity.edu.bd/noticeFile/final-routine-fall-26-456e3283f5.pdf",
+    "date": "2026-12-20"
+   },
+   "class": {
+    "notice": 4048,
+    "title": "EEE Class Routine - Fall'26 [Version 5.0]",
+    "file": "https://webbackend.daffodilvarsity.edu.bd/noticeFile/eee-class-routine-fall26-version-50-bfdb8b7c60.pdf",
+    "date": "2026-12-20"
+   }
+  },
+  "english": {
+   "class": {
+    "notice": 4017,
+    "title": "The Fall 2026 Semester Class Schedule (V-0.7)",
+    "file": "https://webbackend.daffodilvarsity.edu.bd/noticeFile/fall-2026-v-07-1-e99f96ca9b.xlsx",
     "date": "2026-12-20"
    }
   }
