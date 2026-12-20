@@ -135,7 +135,7 @@ function pageMy() {
       <h1>Find your class routine</h1>
       <div class="sub">${esc(dept.name)}</div>
       <form class="row" id="pickSection" style="margin-top:14px">
-        <input type="text" name="section" list="secList" placeholder="Your section, for example 65_N" required autocomplete="off">
+        <input type="text" name="section" list="secList" placeholder="Your section, for example 65_A" required autocomplete="off">
         <button class="btn primary">Show my routine</button>
       </form>${datalist('secList', R.listOf(data, 'section').filter(s => /^\d/.test(s) && !/\d$/.test(s)))}
     </div>
@@ -190,7 +190,7 @@ function pageMy() {
 
 // ---------- page: search ----------
 const SEARCH_TYPES = {
-  section: { label: 'Section', key: 'section', find: R.classesForSection, hint: 'Section, for example 65_N', show: ['room', 'teacher'] },
+  section: { label: 'Section', key: 'section', find: R.classesForSection, hint: 'Section, for example 65_A', show: ['room', 'teacher'] },
   room:    { label: 'Room', key: 'room', find: R.classesForRoom, hint: 'Room, for example KT-219', show: ['section', 'teacher'] },
   course:  { label: 'Course', key: 'course', find: R.classesForCourse, hint: 'Course code, for example CSE413', show: ['section', 'room', 'teacher'] },
 };
@@ -231,7 +231,7 @@ function pageFaculty() {
   const findText = t => [t.initial, t.name, ...(t.candidates || []).map(c => c.name)].join(' ').toLowerCase();
   return `${sampleNotice()}${pageHead('Faculty', `Search by name or initial. ${list.length} initials in the ${esc(dept.short)} routine, ${directory.length} people on DIU's ${esc(dept.short)} faculty page.`)}
   <div class="card" style="padding:12px">
-    <label class="search-box">${ic('search')}<input type="search" id="facultyFilter" placeholder="Name or initial, for example Tasmia or STA" autocomplete="off"></label>
+    <label class="search-box">${ic('search')}<input type="search" id="facultyFilter" placeholder="Name or initial, for example Hasan or ABC" autocomplete="off"></label>
   </div>
   <p class="day-title" style="margin:4px 2px 8px">Teaching this semester</p>
   <div class="teacher-grid" id="facultyGrid">
@@ -407,7 +407,7 @@ function pageExams() {
   return `${sampleNotice(exams.meta)}${pageHead('Exams', 'Your exam dates, times and rooms from the exam routine and seat plan.')}
   <div class="card">
     <form class="form-grid" id="examForm">
-      <input type="text" name="section" value="${esc(section)}" list="secList" placeholder="Section, for example 65_N" required autocomplete="off">
+      <input type="text" name="section" value="${esc(section)}" list="secList" placeholder="Section, for example 65_A" required autocomplete="off">
       ${exams.seats?.some(s => s.idFrom) ? `<input type="text" name="studentId" value="${esc(studentId)}" placeholder="Student ID (optional)" autocomplete="off" inputmode="numeric">` : ''}
       <button class="btn primary">Show exams</button>
     </form>${datalist('secList', R.listOf(data, 'section').filter(s => /^\d/.test(s) && !/\d$/.test(s)))}
