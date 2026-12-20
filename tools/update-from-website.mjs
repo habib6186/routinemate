@@ -115,7 +115,8 @@ async function handle(dept, type, notice, fileUrl) {
     // a handful of classes, or classes with no section, means the layout was
     // misread; better no routine than a wrong one
     const n = parsed?.entries.length || 0;
-    if (n < 20 || parsed.entries.filter(e => e.section).length < 0.6 * n) { console.log(`  could not read the classes in ${fileUrl} (${n})`); return false; }
+    const roomLooksLikeCourse = parsed?.entries.filter(e => /[A-Z]{2,4}\s?\d{3}/.test(e.room)).length || 0;
+    if (n < 20 || parsed.entries.filter(e => e.section).length < 0.6 * n || roomLooksLikeCourse > 0.2 * n) { console.log(`  could not read the classes in ${fileUrl} (${n})`); return false; }
     writeJson(dept.file, { meta, ...parsed });
     console.log(`  class routine: ${parsed.entries.length} classes`);
   } else {
