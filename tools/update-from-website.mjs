@@ -7,11 +7,11 @@
 // Only public pages and their attached files are read. Nothing behind a login.
 //
 // How it works:
-//   1. Notices have numbered pages (/noticed/3790, /noticed/3791, ...). Starting
-//      after the last notice it checked, it opens the next few.
-//   2. If a notice title names a department (data/departments.json "match")
-//      and says "class routine", "exam routine" or "seat plan", it downloads
-//      the attached file.
+//   1. Each department has a notice page (/department-notice/cse, the
+//      "notice" name in data/departments.json). It finds the newest class
+//      routine, final exam routine and seat plan listed there.
+//   2. If that notice is new since the last run, it opens the notice
+//      (/noticed/4046) and downloads the attached PDF or Excel file.
 //   3. The file is parsed with the same code the app uses, and that
 //      department's data/<dept>/*.json is rewritten.
 //   4. The workflow commits the change; the app picks it up the next time it opens.
@@ -117,26 +117,60 @@ async function handle(dept, type, notice, fileUrl) {
   return true;
 }
 
+// The notices listed on a department's notice page: id, title and the
+// category DIU gives each one ("Class Schedule", "Examination", ...).
+export function noticeList(html) {
+  const out = [];
+  const re = /<a[^>]+href\s*=\s*["'][^"']*\/noticed\/(\d+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  const hits = [...html.matchAll(re)];
+  hits.forEach((m, i) => {
+    const title = m[2].replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    if (!title || out.some(o => o.id === +m[1])) return;
+    const after = html.slice(m.index + m[0].length, hits[i + 1]?.index ?? m.index + 3000).replace(/<[^>]+>/g, ' ');
+    const category = (after.match(/Class Schedule|Examination|Academic|Administrative|Tuition Fee/i) || [''])[0];
+    out.push({ id: +m[1], title, category });
+  });
+  return out;
+}
+
+// Which kind of routine a listed notice holds. Only the final exam routine
+// and its seat plan count; midterm, retake and improvement ones are skipped.
+export function listedType(n) {
+  const t = n.title;
+  if (/mid[\s-]?term|retake|improvement|make[\s-]?up|re-?schedul/i.test(t)) return null;
+  const type = noticeType(t);
+  if (type) return type;
+  if (/class schedule/i.test(n.category) && !/exam/i.test(t)) return 'class';
+  return null;
+}
+
+// Each department has its own notice page on DIU's site
+// (/department-notice/cse). The newest class routine, final exam routine and
+// seat plan listed there are read, unless they were read on an earlier run.
 async function checkNotices() {
-  let last = state.lastNotice;
-  let misses = 0;
-  for (let id = state.lastNotice + 1; id <= state.lastNotice + config.scanAhead && misses < 15; id++) {
-    const url = config.site + config.noticePage.replace('{id}', id);
-    const res = await get(url).catch(() => null);
-    const html = res ? await res.text() : '';
-    const title = noticeTitle(html);
-    if (!title) { misses++; continue; }
-    misses = 0;
-    last = id;
-    const type = noticeType(title);
-    const dept = type && departmentFor(title);
-    console.log(`#${id} ${title}${dept ? `  -> ${dept.short} ${type}` : ''}`);
-    if (!dept) continue;
-    for (const f of attachedFiles(html, url)) {
-      if (await handle(dept, type, { id, title, url }, f).catch(e => { console.log('  ' + e.message); return false; })) break;
+  for (const dept of departments) {
+    if (!dept.notice) continue;
+    const listUrl = config.site + config.deptNoticePage.replace('{dept}', dept.notice);
+    const res = await get(listUrl).catch(() => null);
+    if (!res) { console.log(`${dept.short}: notice page not reachable`); continue; }
+    const notices = noticeList(await res.text());
+    if (notices.length) state.lastNotice = Math.max(state.lastNotice || 0, ...notices.map(n => n.id));
+    const done = new Set();
+    for (const n of notices) {
+      const type = listedType(n);
+      if (!type || done.has(type)) continue;
+      done.add(type); // only the newest of each kind
+      if (state.found[dept.id]?.[type]?.notice === n.id) continue;
+      const url = config.site + config.noticePage.replace('{id}', n.id);
+      const page = await get(url).catch(() => null);
+      if (!page) continue;
+      console.log(`${dept.short} #${n.id} ${n.title} -> ${type}`);
+      for (const f of attachedFiles(await page.text(), url)) {
+        if (await handle(dept, type, { id: n.id, title: n.title, url }, f).catch(e => { console.log('  ' + e.message); return false; })) break;
+      }
+      await new Promise(r => setTimeout(r, 300));
     }
   }
-  state.lastNotice = last;
 }
 
 // Faculty: the directory pages (name, designation, photo, profile link), the

@@ -39,5 +39,25 @@ test('notice titles find the right department and type', () => {
   assert.equal(noticeType('Seat Plan, Final Exam Fall 2026'), 'seat');
   assert.equal(noticeType('Final Examination Routine'), 'exam');
   assert.equal(noticeType('Main Class Routine (V5.1)'), 'class');
-  assert.equal(depts.length, 33);
+  assert.equal(depts.length, 34);
+  assert.ok(depts.every(d => d.notice), 'every department has a notice page');
+});
+
+import { noticeList, listedType } from '../tools/update-from-website.mjs';
+
+test('department notice page: newest class routine, final exam routine and seat plan', () => {
+  const row = (id, title, cat) => `<div class="item"><a href="https://webbackend.daffodilvarsity.edu.bd/noticed/${id}"><i class="fa"></i> ${title}</a>` +
+    `<span>Computer Science and Engineering</span><span><i></i> ${cat}</span><span>15th December 2026</span></div>`;
+  const html = row(4093, 'Final Examination Seat Plan (Fall-2026)', 'Examination') +
+    row(4090, 'CSE Final Examination Routine, Fall-2026', 'Examination') +
+    row(4068, "Fees Payment Schedule of Fall'2026 Final Examination", 'Tuition Fee') +
+    row(4046, 'CSE Class Routine Version 5.1 - Fall 2026', 'Class Schedule') +
+    row(4029, 'Updated Midterm Examination Routine and Seat Plan [Fall-2026]', 'Examination') +
+    row(4004, 'CSE Class Routine Version 4.1 - Fall 2026', 'Class Schedule') +
+    row(3999, 'Final Improvement Examination Routine for Summer 2026', 'Examination');
+  const list = noticeList(html);
+  assert.equal(list.length, 7);
+  assert.deepEqual(list[3], { id: 4046, title: 'CSE Class Routine Version 5.1 - Fall 2026', category: 'Class Schedule' });
+  assert.deepEqual(list.map(listedType), ['seat', 'exam', null, 'class', null, 'class', null]);
+  assert.equal(listedType({ title: 'Fall 2026 timetable (BBA)', category: 'Class Schedule' }), 'class');
 });

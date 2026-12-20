@@ -1,8 +1,7 @@
 {
- "site": "https://daffodilvarsity.edu.bd",
+ "site": "https://webbackend.daffodilvarsity.edu.bd",
  "noticePage": "/noticed/{id}",
- "startAfterNotice": 3789,
- "scanAhead": 40,
+ "startAfterNotice": 4000,
  "facultySite": "https://faculty.daffodilvarsity.edu.bd",
  "facultyListPage": "/teachers/{dept}.html",
  "classRoutine": "class routine",
@@ -10,8 +9,9 @@
  "seatPlan": "seat plan|sitting arrangement",
  "facultyInitials": {
   "cse": [
-   "https://daffodilvarsity.edu.bd/download-file/600"
+   "https://webbackend.daffodilvarsity.edu.bd/download-file/600"
   ]
  },
- "facultyListMore": "/teachers/{dept}/{offset}"
+ "facultyListMore": "/teachers/{dept}/{offset}",
+ "deptNoticePage": "/department-notice/{dept}"
 }

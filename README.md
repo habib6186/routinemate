@@ -8,7 +8,7 @@ The data updates by itself: every 3 hours a scheduled job checks DIU's public no
 
 ## Features
 
-- **Departments**: all 33 DIU departments in the top bar. Each keeps its own routine, faculty, exams and saved section; a department's data appears as soon as it posts a routine on the notice board.
+- **Departments**: all 34 DIU departments in the top bar. Each keeps its own routine, faculty, exams and saved section; a department's data appears as soon as it posts a routine on the notice board.
 - **My routine**: choose your section (for example `65_N`) once.
   - "Now" and "Next" class for today, day tabs (Saturday to Thursday), whole-week table
   - **Add to calendar** (`.ics` with weekly repeating classes) and **Print or save PDF**
@@ -51,13 +51,13 @@ Repository **Settings > Pages**: Source "Deploy from a branch", branch `main`, f
 
 `.github/workflows/update-routine.yml` runs `tools/update-from-website.mjs` every 3 hours (and when you press **Actions > Update routine from website > Run workflow**).
 
-1. University notices have numbered public pages (`/noticed/3790`, `/noticed/3791`, ...). The script opens the next few notices after the last one it checked (`data/update-state.json`).
-2. When a notice title names a department (patterns in `data/departments.json`) and says "class routine", "exam routine" or "seat plan", it downloads the attached file.
+1. Each department has a public notice page on DIU's site (`https://webbackend.daffodilvarsity.edu.bd/department-notice/cse`; the `notice` name in `data/departments.json`). The script finds the newest class routine, final exam routine and seat plan listed there (midterm, retake and improvement notices are skipped).
+2. If that notice is new since the last run (`data/update-state.json`), it opens the notice page (`/noticed/4046`) and downloads the attached PDF or Excel file.
 3. The file is read with the same code the app uses (`.xlsx` directly, `.pdf` through pdf.js) and that department's `data/<dept>/routine.json` or `exams.json` is rewritten.
 4. Faculty (once a week): it reads the department's faculty page on faculty.daffodilvarsity.edu.bd (name, designation, photo, profile link) and each profile (email, phone as DIU publishes them), and writes `data/<dept>/faculty.json`. DIU's pages do not say which initial belongs to whom, so each routine initial is matched by name letters ("Syada Tasmia Alvi" -> STA) among faculty who are not on leave: **likely** when exactly one name fits, **possible** when several do (all are shown). The app says so on the page. An official initials list (`facultyInitials` in `tools/sources.json`) or a hand-checked entry in `data/<dept>/faculty-overrides.json` (`{ "STA": "<profile URL>" }`) marks an initial **confirmed**.
 5. The workflow commits the new data. Phones get it the next time the app is opened online.
 
-Settings are in `tools/sources.json` (website, notice number to start after, notices per run, faculty pages and initials lists) and `data/departments.json` (departments and their title patterns).
+Settings are in `tools/sources.json` (website, notice pages, faculty pages and initials lists) and `data/departments.json` (departments and their title patterns).
 
 Only public notice pages and their attached files are read; nothing behind a login.
 

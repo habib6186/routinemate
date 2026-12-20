@@ -7,7 +7,8 @@
   "file": "data/cse/routine.json",
   "exams": "data/cse/exams.json",
   "faculty": "data/cse/faculty.json",
-  "facultyPage": "cse"
+  "facultyPage": "cse",
+  "notice": "cse"
  },
  {
   "id": "swe",
@@ -17,7 +18,8 @@
   "file": "data/swe/routine.json",
   "exams": "data/swe/exams.json",
   "faculty": "data/swe/faculty.json",
-  "facultyPage": "swe"
+  "facultyPage": "swe",
+  "notice": "swe"
  },
  {
   "id": "cis",
@@ -27,7 +29,8 @@
   "file": "data/cis/routine.json",
   "exams": "data/cis/exams.json",
   "faculty": "data/cis/faculty.json",
-  "facultyPage": "cis"
+  "facultyPage": "cis",
+  "notice": "cis"
  },
  {
   "id": "itm",
@@ -37,7 +40,8 @@
   "file": "data/itm/routine.json",
   "exams": "data/itm/exams.json",
   "faculty": "data/itm/faculty.json",
-  "facultyPage": "itm"
+  "facultyPage": "itm",
+  "notice": "itm"
  },
  {
   "id": "mct",
@@ -47,7 +51,8 @@
   "file": "data/mct/routine.json",
   "exams": "data/mct/exams.json",
   "faculty": "data/mct/faculty.json",
-  "facultyPage": "mct"
+  "facultyPage": "mct",
+  "notice": "mct"
  },
  {
   "id": "ice",
@@ -57,7 +62,8 @@
   "file": "data/ice/routine.json",
   "exams": "data/ice/exams.json",
   "faculty": "data/ice/faculty.json",
-  "facultyPage": "ice"
+  "facultyPage": "ice",
+  "notice": "ice"
  },
  {
   "id": "eee",
@@ -67,7 +73,8 @@
   "file": "data/eee/routine.json",
   "exams": "data/eee/exams.json",
   "faculty": "data/eee/faculty.json",
-  "facultyPage": "eee"
+  "facultyPage": "eee",
+  "notice": "eee"
  },
  {
   "id": "civil",
@@ -77,7 +84,8 @@
   "file": "data/civil/routine.json",
   "exams": "data/civil/exams.json",
   "faculty": "data/civil/faculty.json",
-  "facultyPage": "civil"
+  "facultyPage": "civil",
+  "notice": "ce"
  },
  {
   "id": "te",
@@ -87,7 +95,8 @@
   "file": "data/te/routine.json",
   "exams": "data/te/exams.json",
   "faculty": "data/te/faculty.json",
-  "facultyPage": "te"
+  "facultyPage": "te",
+  "notice": "te"
  },
  {
   "id": "arch",
@@ -97,7 +106,8 @@
   "file": "data/arch/routine.json",
   "exams": "data/arch/exams.json",
   "faculty": "data/arch/faculty.json",
-  "facultyPage": "arch"
+  "facultyPage": "arch",
+  "notice": "architecture"
  },
  {
   "id": "rme",
@@ -107,7 +117,19 @@
   "file": "data/rme/routine.json",
   "exams": "data/rme/exams.json",
   "faculty": "data/rme/faculty.json",
-  "facultyPage": "rme"
+  "facultyPage": "rme",
+  "notice": "rme"
+ },
+ {
+  "id": "aide",
+  "short": "AIDE",
+  "name": "Artificial Intelligence and Data Engineering",
+  "match": "Artificial Intelligence and Data Engineering|\\bAIDE\\b",
+  "file": "data/aide/routine.json",
+  "exams": "data/aide/exams.json",
+  "faculty": "data/aide/faculty.json",
+  "facultyPage": "aide",
+  "notice": "aide"
  },
  {
   "id": "nfe",
@@ -117,7 +139,8 @@
   "file": "data/nfe/routine.json",
   "exams": "data/nfe/exams.json",
   "faculty": "data/nfe/faculty.json",
-  "facultyPage": "nfe"
+  "facultyPage": "nfe",
+  "notice": "nfe"
  },
  {
   "id": "geb",
@@ -127,7 +150,8 @@
   "file": "data/geb/routine.json",
   "exams": "data/geb/exams.json",
   "faculty": "data/geb/faculty.json",
-  "facultyPage": "geb"
+  "facultyPage": "geb",
+  "notice": "geb"
  },
  {
   "id": "pharmacy",
@@ -137,7 +161,8 @@
   "file": "data/pharmacy/routine.json",
   "exams": "data/pharmacy/exams.json",
   "faculty": "data/pharmacy/faculty.json",
-  "facultyPage": "pharmacy"
+  "facultyPage": "pharmacy",
+  "notice": "pharmacy"
  },
  {
   "id": "ph",
@@ -147,7 +172,8 @@
   "file": "data/ph/routine.json",
   "exams": "data/ph/exams.json",
   "faculty": "data/ph/faculty.json",
-  "facultyPage": "ph"
+  "facultyPage": "ph",
+  "notice": "ph"
  },
  {
   "id": "agri",
@@ -157,7 +183,8 @@
   "file": "data/agri/routine.json",
   "exams": "data/agri/exams.json",
   "faculty": "data/agri/faculty.json",
-  "facultyPage": "agri"
+  "facultyPage": "agri",
+  "notice": "ags"
  },
  {
   "id": "fisheries",
@@ -167,7 +194,8 @@
   "file": "data/fisheries/routine.json",
   "exams": "data/fisheries/exams.json",
   "faculty": "data/fisheries/faculty.json",
-  "facultyPage": "fisheries"
+  "facultyPage": "fisheries",
+  "notice": "fisheries"
  },
  {
   "id": "esdm",
@@ -177,7 +205,8 @@
   "file": "data/esdm/routine.json",
   "exams": "data/esdm/exams.json",
   "faculty": "data/esdm/faculty.json",
-  "facultyPage": "esdm"
+  "facultyPage": "esdm",
+  "notice": "esdm"
  },
  {
   "id": "pess",
@@ -187,7 +216,8 @@
   "file": "data/pess/routine.json",
   "exams": "data/pess/exams.json",
   "faculty": "data/pess/faculty.json",
-  "facultyPage": "pess"
+  "facultyPage": "pess",
+  "notice": "pess"
  },
  {
   "id": "dba",
@@ -197,7 +227,8 @@
   "file": "data/dba/routine.json",
   "exams": "data/dba/exams.json",
   "faculty": "data/dba/faculty.json",
-  "facultyPage": "dba"
+  "facultyPage": "dba",
+  "notice": "bba"
  },
  {
   "id": "mgt",
@@ -207,7 +238,8 @@
   "file": "data/mgt/routine.json",
   "exams": "data/mgt/exams.json",
   "faculty": "data/mgt/faculty.json",
-  "facultyPage": "mgt"
+  "facultyPage": "mgt",
+  "notice": "mgt"
  },
  {
   "id": "act",
@@ -217,7 +249,8 @@
   "file": "data/act/routine.json",
   "exams": "data/act/exams.json",
   "faculty": "data/act/faculty.json",
-  "facultyPage": "act"
+  "facultyPage": "act",
+  "notice": "accounting"
  },
  {
   "id": "fin",
@@ -227,7 +260,8 @@
   "file": "data/fin/routine.json",
   "exams": "data/fin/exams.json",
   "faculty": "data/fin/faculty.json",
-  "facultyPage": "fin"
+  "facultyPage": "fin",
+  "notice": "finance"
  },
  {
   "id": "mkt",
@@ -237,7 +271,8 @@
   "file": "data/mkt/routine.json",
   "exams": "data/mkt/exams.json",
   "faculty": "data/mkt/faculty.json",
-  "facultyPage": "mkt"
+  "facultyPage": "mkt",
+  "notice": "mkt"
  },
  {
   "id": "re",
@@ -247,7 +282,8 @@
   "file": "data/re/routine.json",
   "exams": "data/re/exams.json",
   "faculty": "data/re/faculty.json",
-  "facultyPage": "re"
+  "facultyPage": "re",
+  "notice": "bre"
  },
  {
   "id": "thm",
@@ -257,7 +293,8 @@
   "file": "data/thm/routine.json",
   "exams": "data/thm/exams.json",
   "faculty": "data/thm/faculty.json",
-  "facultyPage": "thm"
+  "facultyPage": "thm",
+  "notice": "thm"
  },
  {
   "id": "ie",
@@ -267,7 +304,8 @@
   "file": "data/ie/routine.json",
   "exams": "data/ie/exams.json",
   "faculty": "data/ie/faculty.json",
-  "facultyPage": "ie"
+  "facultyPage": "ie",
+  "notice": "de"
  },
  {
   "id": "english",
@@ -277,7 +315,8 @@
   "file": "data/english/routine.json",
   "exams": "data/english/exams.json",
   "faculty": "data/english/faculty.json",
-  "facultyPage": "english"
+  "facultyPage": "english",
+  "notice": "english"
  },
  {
   "id": "law",
@@ -287,7 +326,8 @@
   "file": "data/law/routine.json",
   "exams": "data/law/exams.json",
   "faculty": "data/law/faculty.json",
-  "facultyPage": "law"
+  "facultyPage": "law",
+  "notice": "law"
  },
  {
   "id": "jmc",
@@ -297,7 +337,8 @@
   "file": "data/jmc/routine.json",
   "exams": "data/jmc/exams.json",
   "faculty": "data/jmc/faculty.json",
-  "facultyPage": "jmc"
+  "facultyPage": "jmc",
+  "notice": "jmc"
  },
  {
   "id": "ds",
@@ -307,7 +348,8 @@
   "file": "data/ds/routine.json",
   "exams": "data/ds/exams.json",
   "faculty": "data/ds/faculty.json",
-  "facultyPage": "ds"
+  "facultyPage": "ds",
+  "notice": "ds"
  },
  {
   "id": "islm",
@@ -317,7 +359,8 @@
   "file": "data/islm/routine.json",
   "exams": "data/islm/exams.json",
   "faculty": "data/islm/faculty.json",
-  "facultyPage": "islm"
+  "facultyPage": "islm",
+  "notice": "islm"
  },
  {
   "id": "icte",
@@ -327,6 +370,7 @@
   "file": "data/icte/routine.json",
   "exams": "data/icte/exams.json",
   "faculty": "data/icte/faculty.json",
-  "facultyPage": "icte"
+  "facultyPage": "icte",
+  "notice": "icted"
  }
 ]
