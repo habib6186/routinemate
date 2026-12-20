@@ -4,8 +4,8 @@
  "startAfterNotice": 4000,
  "facultySite": "https://faculty.daffodilvarsity.edu.bd",
  "facultyListPage": "/teachers/{dept}.html",
- "classRoutine": "class routine",
- "examRoutine": "exam(ination)? routine",
+ "classRoutine": "class (routine|schedule)|routine of .*class",
+ "examRoutine": "exam(ination)? (routine|schedule)|routine of .*exam",
  "seatPlan": "seat plan|sitting arrangement",
  "facultyInitials": {
   "cse": [

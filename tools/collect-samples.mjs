@@ -4,6 +4,8 @@
 // (.github/workflows/collect-samples.yml); the files stay in a short-lived
 // workflow artifact and are never committed.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { pdfItems } from './pdf-lines.mjs';
+import { readXlsx } from '../js/xlsx-reader.js';
 import { noticeList, listedType, isRecent, attachedFiles } from './update-from-website.mjs';
 
 const ROOT = new URL('../', import.meta.url);
@@ -18,8 +20,14 @@ for (const dept of departments) {
   if (!dept.notice) continue;
   const res = await get(config.site + config.deptNoticePage.replace('{dept}', dept.notice));
   if (!res) continue;
+  const html = await res.text();
+  // a short look at the page, to see how notices are listed there
+  if (process.env.DUMP) {
+    const at = html.search(/Latest Notice/i);
+    console.log(`@@HTML ${dept.id} ` + html.slice(at, at + 2500).replace(/\s+/g, ' '));
+  }
   const done = new Set();
-  for (const n of noticeList(await res.text())) {
+  for (const n of noticeList(html)) {
     const type = isRecent(n) && listedType(n);
     if (!type || done.has(type)) continue;
     done.add(type);
@@ -37,6 +45,16 @@ for (const dept of departments) {
       writeFileSync(new URL(`samples/${name}`, ROOT), buf);
       index.push({ dept: dept.id, type, notice: n.id, title: n.title, date: n.date, file: f, name });
       console.log(name, '<-', n.title);
+      if (process.env.DUMP && ext === 'pdf') {
+        console.log(`@@FILE ${name}`);
+        for (const it of await pdfItems(buf)) console.log(`@@ ${it.page}|${Math.round(it.x)}|${Math.round(it.y)}|${it.text}`);
+      } else if (process.env.DUMP && ext === 'xlsx') {
+        console.log(`@@FILE ${name}`);
+        for (const sh of await readXlsx(buf.buffer)) {
+          console.log(`@@SHEET ${sh.name}`);
+          for (const r of sh.rows.slice(0, 400)) console.log('@@ ' + r.map(v => v ?? '').join('\t'));
+        }
+      }
     }
   }
 }
