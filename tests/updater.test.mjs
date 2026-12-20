@@ -63,4 +63,9 @@ test('department notice page: newest class routine, final exam routine and seat 
   assert.equal(isRecent({ date: '' }), false);
   assert.deepEqual(list.map(listedType), ['seat', 'exam', null, 'class', null, 'class', null]);
   assert.equal(listedType({ title: 'Fall 2026 timetable (BBA)', category: 'Class Schedule' }), 'class');
+  const ice = '<div class="notice-btn"><a href="#" onclick="myFunction(17,4095)" class="yourlink4095 noticeFile" data-bs-ref="4095"><strong>Final Exam Routine, Fall 2026 - Department of ICE </strong></a></div>' +
+    '<div class="col-md-2"><i class="fas fa-edit"></i> Examination </div><div class="col-md-3"><i></i> 19th December 2026</div>';
+  assert.deepEqual(noticeList(ice), [{ id: 4095, title: 'Final Exam Routine, Fall 2026 - Department of ICE', category: 'Examination', date: '2026-12-19' }]);
+  assert.equal(listedType({ title: 'Routine of Final Examination Fall-2026' }), 'exam');
+  assert.equal(listedType({ title: 'BSS (Hons) Final Exam Schedule, Fall 2026' }), 'exam');
 });

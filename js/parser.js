@@ -12,7 +12,7 @@ export const DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Th
 
 const TIME_RANGE = /(\d{1,2})\s*[:.]\s*(\d{2})\s*(?:[ap]\.?m\.?)?\s*(?:-|–|to)\s*(\d{1,2})\s*[:.]\s*(\d{2})/i;
 const COURSE = /\b([A-Z]{2,4})\s*-?\s*(\d{3}[A-Z]?)\b/i;
-const SECTION = /(\d{2,3})\s*[_\-]?\s*([A-Z]{1,2}\d?)\b/i;
+const SECTION = /(\d{2,3})\s*[_\-]?\s*([A-Z]{1,3}\d?)\b/i;
 const INITIAL = /^[A-Z]{2,5}$/;
 const HEADER_WORD = /^(room|room no\.?|course|course code|teacher|teacher initial|time|day|section)$/i;
 
@@ -45,7 +45,9 @@ export function parseCourseCell(text) {
   const course = c[1] + c[2];
   const rest = s.slice(0, c.index) + ' ' + s.slice(c.index + c[0].length);
   const sec = rest.match(SECTION);
-  const section = sec ? `${sec[1]}_${sec[2]}` : '';
+  // "SE221-UC-A": a course open to all batches, section A
+  const uc = !sec && rest.match(/\b(UC)\s*[-_]?\s*([A-Z]\d?)\b/);
+  const section = sec ? `${sec[1]}_${sec[2]}` : uc ? `UC_${uc[2]}` : '';
   // A teacher initial may sit in the same cell: "CSE221(65_N) ARK"
   const leftover = rest.replace(sec ? sec[0] : '', ' ').replace(/[()[\],/|]/g, ' ')
     .split(/\s+/).filter(w => INITIAL.test(w) && w !== c[1]);
@@ -89,7 +91,8 @@ export function parseRoutine(sheets) {
 
       // A row (or the cell left of the room) that names a day switches day.
       const firstFilled = cells.filter(Boolean);
-      if (firstFilled.length === 1 && findDay(firstFilled[0])) { day = findDay(firstFilled[0]); continue; }
+      // (a merged day cell can repeat the day name across the whole row)
+      if (firstFilled.length && findDay(firstFilled[0]) && firstFilled.every(c => findDay(c) === findDay(firstFilled[0]))) { day = findDay(firstFilled[0]); continue; }
       if (slots) {
         const dayLeft = cells.slice(0, roomCol).map(findDay).find(Boolean);
         if (dayLeft) day = dayLeft;

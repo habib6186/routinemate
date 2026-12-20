@@ -21,8 +21,8 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readXlsx } from '../js/xlsx-reader.js';
 import { parseRoutine } from '../js/parser.js';
-import { parseExamGrid, parseExamPdfItems, parseSeatPlan } from '../js/exam-parser.js';
-import { parseClassRoutinePdfItems, parseSeatPlanPdfItems } from '../js/pdf-routine.js';
+import { parseExamGrid, parseExamPdfItems, parseListExamPdfItems, parseSeatPlan } from '../js/exam-parser.js';
+import { parseClassRoutinePdfItems, parseLtsRoutinePdfItems, parseSeatPlanPdfItems } from '../js/pdf-routine.js';
 import { parseFacultyDirectory, parseFacultyProfile, parseInitialsTable, itemsToTable, buildFaculty } from '../js/faculty.js';
 import { pdfItems } from './pdf-lines.mjs';
 import { pdfItemsToSheets } from './pdf-rows.mjs';
@@ -84,6 +84,17 @@ async function readFile(buf) {
   return null;
 }
 
+function best(tries, score) {
+  let top = null, topScore = -1;
+  for (const t of tries) {
+    let r;
+    try { r = t(); } catch { continue; }
+    const sc = score(r);
+    if (sc > topScore) { top = r; topScore = sc; }
+  }
+  return top;
+}
+
 async function handle(dept, type, notice, fileUrl) {
   const res = await get(fileUrl);
   if (!res) return false;
@@ -92,16 +103,19 @@ async function handle(dept, type, notice, fileUrl) {
   const meta = { title: notice.title, updated: today(), source: notice.url };
 
   if (type === 'class') {
-    let parsed = file.kind === 'xlsx' ? parseRoutine(file.sheets) : parseClassRoutinePdfItems(file.items);
-    // a PDF with another layout: try reading it line by line
-    if (!parsed.entries.length && file.kind === 'pdf') parsed = parseRoutine(pdfItemsToSheets(file.items));
+    // Departments lay their routines out differently; try each reader and
+    // keep the one that finds the most classes.
+    const tries = file.kind === 'xlsx' ? [() => parseRoutine(file.sheets)]
+      : [() => parseClassRoutinePdfItems(file.items), () => parseLtsRoutinePdfItems(file.items), () => parseRoutine(pdfItemsToSheets(file.items))];
+    const parsed = best(tries, p => p.entries.length);
     if (!parsed.entries.length) { console.log(`  no classes found in ${fileUrl}`); return false; }
     writeJson(dept.file, { meta, ...parsed });
     console.log(`  class routine: ${parsed.entries.length} classes`);
   } else {
     const current = readJson(dept.exams, { slots: [], exams: [], seats: [] });
     if (type === 'exam') {
-      const parsed = file.kind === 'xlsx' ? parseExamGrid(file.sheets) : parseExamPdfItems(file.items);
+      const parsed = file.kind === 'xlsx' ? parseExamGrid(file.sheets)
+        : best([() => parseExamPdfItems(file.items), () => parseListExamPdfItems(file.items)], p => p.exams.filter(e => e.date && e.batch).length);
       if (!parsed.exams.length) { console.log(`  no exams found in ${fileUrl}`); return false; }
       writeJson(dept.exams, { ...current, meta, slots: parsed.slots, exams: parsed.exams });
       console.log(`  exam routine: ${parsed.exams.length} exams`);
@@ -121,16 +135,19 @@ async function handle(dept, type, notice, fileUrl) {
 // category DIU gives each one ("Class Schedule", "Examination", ...).
 export function noticeList(html) {
   const out = [];
-  const re = /<a[^>]+href\s*=\s*["'][^"']*\/noticed\/(\d+)["'][^>]*>([\s\S]*?)<\/a>/gi;
-  const hits = [...html.matchAll(re)];
+  // a notice link is either href=".../noticed/4046" or href="#" with
+  // onclick="myFunction(17,4095)" / data-bs-ref="4095"
+  const re = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
+  const idOf = attrs => (attrs.match(/\/noticed\/(\d+)/) || attrs.match(/myFunction\(\s*\d+\s*,\s*(\d+)\s*\)/) || attrs.match(/data-bs-ref=["'](\d+)/) || [])[1];
+  const hits = [...html.matchAll(re)].filter(m => idOf(m[1])).map(m => Object.assign(m, { id: +idOf(m[1]) }));
   hits.forEach((m, i) => {
     const title = m[2].replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
-    if (!title || out.some(o => o.id === +m[1])) return;
+    if (!title || out.some(o => o.id === m.id)) return;
     const after = html.slice(m.index + m[0].length, hits[i + 1]?.index ?? m.index + 3000).replace(/<[^>]+>/g, ' ');
     const category = (after.match(/Class Schedule|Examination|Academic|Administrative|Tuition Fee/i) || [''])[0];
     const d = after.match(/(\d{1,2})(?:st|nd|rd|th)?\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})/i);
     const date = d ? new Date(`${d[2]} ${d[1]}, ${d[3]} UTC`).toISOString().slice(0, 10) : '';
-    out.push({ id: +m[1], title: title.replace(/&#0?39;/g, "'"), category, date });
+    out.push({ id: m.id, title: title.replace(/&#0?39;/g, "'"), category, date });
   });
   return out;
 }

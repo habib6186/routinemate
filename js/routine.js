@@ -25,7 +25,7 @@ export function classesForRoom(data, room) {
 }
 export function classesForCourse(data, course) {
   const c = norm(course).replace(/_/g, '');
-  return data.entries.filter(e => e.course === c).sort(byTime);
+  return data.entries.filter(e => norm(e.course).replace(/_/g, '') === c).sort(byTime);
 }
 
 // Rooms with no class on that day and time slot.

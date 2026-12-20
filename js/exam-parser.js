@@ -303,7 +303,135 @@ export function roomsFor(seats, exam, section, studentId) {
 
 // The exams for one section: exams of its batch that are for the whole batch or name its letter.
 export function examsForSection(exams, section) {
+  // EEE-style sections name the level and term: "2-2 A"
+  const lt = String(section || '').toUpperCase().match(/^\s*([1-5])\s*[-_]\s*([1-3])\s*[_\-\s]?\s*([A-Z])?/);
+  if (lt) return exams.filter(e => e.level === `${lt[1]}-${lt[2]}` && (!e.sections?.length || !lt[3] || e.sections.includes(lt[3])));
   const batch = batchOf(section);
   const letter = (String(section || '').toUpperCase().match(/\d{2,3}\s*[_\-\s]?\s*([A-Z])/) || [])[1];
   return exams.filter(e => e.batch === batch && (!e.sections?.length || !letter || e.sections.includes(letter)));
+}
+
+// Exam routines written as a list (EEE and others): one row per course with
+// columns Exam Date | Time | Slot | Batch [Level-Term] | Section | Course Code |
+// Course Title | Faculty Initial | No. of students. The date, time and slot
+// cells are merged down the rows they cover, so their text sits in the middle
+// of a group of rows. Each label is given the run of rows whose middle is
+// closest to it (worked out for dates and slots separately).
+function groupRows(rowYs, labelYs) {
+  const n = rowYs.length, m = labelYs.length;
+  if (!m) return rowYs.map(() => -1);
+  if (m >= n) return rowYs.map((y, i) => i);
+  const INF = 1e9;
+  const cost = (i, j, k) => Math.abs(labelYs[k] - (rowYs[i] + rowYs[j]) / 2); // rows i..j for label k
+  const best = Array.from({ length: m + 1 }, () => Array(n + 1).fill(INF));
+  const from = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+  best[0][0] = 0;
+  for (let k = 1; k <= m; k++) for (let j = k; j <= n; j++) for (let i = k - 1; i < j; i++) {
+    const c = best[k - 1][i] + cost(i, j - 1, k - 1);
+    if (c < best[k][j]) { best[k][j] = c; from[k][j] = i; }
+  }
+  const out = Array(n).fill(-1);
+  for (let k = m, j = n; k > 0; k--) { const i = from[k][j]; for (let r = i; r < j; r++) out[r] = k - 1; j = i; }
+  return out;
+}
+
+// Dates are given whole runs of slots (A, B, C), and a date's slots go
+// forward in order, so a run never starts again at an earlier slot.
+function groupDates(ys, slotOf, slots, dateYs) {
+  const units = [];
+  ys.forEach((y, r) => {
+    const last = units.at(-1);
+    if (last && last.slot === slotOf[r]) { last.rows.push(r); last.y1 = y; }
+    else units.push({ slot: slotOf[r], letter: slots[slotOf[r]]?.text || '', rows: [r], y0: y, y1: y });
+  });
+  const g = groupRowsBy(units, dateYs);
+  const out = Array(ys.length).fill(-1);
+  units.forEach((u, k) => u.rows.forEach(r => { out[r] = g[k]; }));
+  return out;
+}
+function groupRowsBy(units, labelYs) {
+  const n = units.length, m = labelYs.length;
+  if (!m) return units.map(() => -1);
+  const INF = 1e9;
+  const ok = (i, j) => { for (let k = i + 1; k <= j; k++) if (units[k].letter && units[k - 1].letter && units[k].letter <= units[k - 1].letter) return false; return true; };
+  const cost = (i, j, k) => (ok(i, j) ? Math.abs(labelYs[k] - (units[i].y0 + units[j].y1) / 2) : INF);
+  const best = Array.from({ length: m + 1 }, () => Array(n + 1).fill(INF));
+  const from = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+  best[0][0] = 0;
+  for (let k = 1; k <= m; k++) for (let j = k; j <= n; j++) for (let i = k - 1; i < j; i++) {
+    const c = best[k - 1][i] + cost(i, j - 1, k - 1);
+    if (c < best[k][j]) { best[k][j] = c; from[k][j] = i; }
+  }
+  if (best[m][n] >= INF) return groupRows(units.map(u => (u.y0 + u.y1) / 2), labelYs);
+  const out = Array(n).fill(-1);
+  for (let k = m, j = n; k > 0; k--) { const i = from[k][j]; for (let r = i; r < j; r++) out[r] = k - 1; j = i; }
+  return out;
+}
+
+const LIST_COURSE = /^\d{4}\s*-\s*\d{3}\+?$|^[A-Z]{2,4}\s*-?\s*\d{3}[A-Z]?\+?$/;
+
+export function parseListExamPdfItems(items) {
+  const exams = [];
+  const slotTimes = {};
+  let lastDate = null;
+  for (const p of [...new Set(items.map(i => i.page))].sort((a, b) => a - b)) {
+    const page = items.filter(i => i.page === p);
+    const head = page.find(i => /^course\s*code$/i.test(i.text));
+    const courseX = head ? head.x : null;
+    const anchors = page.filter(i => LIST_COURSE.test(i.text) && (courseX === null || Math.abs(i.x - courseX) < 40))
+      .sort((a, b) => a.y - b.y);
+    if (!anchors.length) continue;
+    const left = Math.min(...anchors.map(a => a.x));
+    const dates = page.filter(i => parseDate(i.text) && i.x < left).sort((a, b) => a.y - b.y);
+    const batchX = Math.min(left - 80, ...page.filter(i => /^\d{2,3}\s*\[/.test(i.text)).map(i => i.x - 5));
+    const slots = page.filter(i => /^[A-F]$/.test(i.text) && i.x < batchX).sort((a, b) => a.y - b.y);
+    const times = page.filter(i => /\d{1,2}:\d{2}\s*[AP]M?\s*-\s*\d{1,2}:\d{2}/i.test(i.text));
+    for (const s of slots) {
+      const t = times.reduce((b, i) => (Math.abs(i.y - s.y) < Math.abs((b?.y ?? 1e9) - s.y) ? i : b), null);
+      const m = t && t.text.match(/(\d{1,2}):(\d{2})\s*([AP])M?\s*-\s*(\d{1,2}):(\d{2})\s*([AP])?/i);
+      if (m && !slotTimes[s.text]) {
+        const h = (hh, ap) => String((+hh % 12) + (/p/i.test(ap || '') ? 12 : 0)).padStart(2, '0');
+        slotTimes[s.text] = { label: s.text, start: `${h(m[1], m[3])}:${m[2]}`, end: `${h(m[4], m[6] || m[3])}:${m[5]}` };
+      }
+    }
+    const ys = anchors.map(a => a.y);
+    const slotOf = groupRows(ys, slots.map(s => s.y));
+    const dateOf = groupDates(ys, slotOf, slots, dates.map(d => d.y));
+    const titleHead = page.find(i => /^course\s*title$/i.test(i.text));
+    const facHead = page.find(i => /^faculty/i.test(i.text));
+    anchors.forEach((a, r) => {
+      const lo = r ? (ys[r - 1] + a.y) / 2 : a.y - 15, hi = r + 1 < ys.length ? (ys[r + 1] + a.y) / 2 : a.y + 15;
+      const near = page.filter(i => i.y > lo && i.y <= hi);
+      const onRow = page.filter(i => Math.abs(i.y - a.y) <= 4);
+      // the batch and sections may sit a line above or below on a two-course row
+      const row = onRow.some(i => /^\d{2,3}\s*\[/.test(i.text)) ? onRow : near.filter(i => !LIST_COURSE.test(i.text) || i === a);
+      const batchItem = row.find(i => /^\d{2,3}\s*\[\s*\d\s*-\s*\d\s*\]$/.test(i.text) || /^\d{2,3}$/.test(i.text) && i.x < a.x);
+      const bm = batchItem?.text.match(/^(\d{2,3})\s*(?:\[\s*(\d)\s*-\s*(\d)\s*\])?/);
+      const secText = row.filter(i => batchItem && i.x > batchItem.x && i.x < a.x).map(i => i.text).join(' ');
+      const after = row.filter(i => i.x > a.x).sort((x, y) => x.x - y.x);
+      const title = (titleHead && facHead
+        ? near.filter(i => i.x > a.x + 30 && i.x < facHead.x - 5).sort((x, y) => x.y - y.y || x.x - y.x)
+        : after.filter(i => !/^[A-Z]{2,5}(,\s*[A-Z]{2,5})*$|^\d+(\+\d+)?$/.test(i.text))).map(i => i.text).join(' ').replace(/\s+/g, ' ');
+      const teachers = (after.find(i => /^[A-Z]{2,5}([,+]\s*[A-Z]{2,5})*$/.test(i.text))?.text || '').split(/[,+]\s*/).filter(Boolean);
+      const students = +((after.find(i => /^\d+(\+\d+)?$/.test(i.text))?.text || '0').split('+').reduce((s, v) => s + +v, 0));
+      const date = dateOf[r] >= 0 ? parseDate(dates[dateOf[r]].text) : lastDate;
+      if (date) lastDate = date;
+      const slot = slotOf[r] >= 0 ? slots[slotOf[r]].text : '';
+      const t = slotTimes[slot] || {};
+      // "0713-441+" over "0714-451": an elective pair sharing one row
+      const prev = exams.at(-1);
+      if (!bm && prev && /\+$/.test(anchors[r - 1]?.text || '')) {
+        exams.push({ ...prev, course: a.text.replace(/\s+|\+$/g, ''), title: title.replace(/^\/\s*/, '') });
+        return;
+      }
+      exams.push({
+        date, day: date ? dayOf(date) : '', slot, start: t.start || '', end: t.end || '',
+        course: a.text.replace(/\s+|\+$/g, ''), title: title.replace(/\+\s*$/, ''), students,
+        batch: bm?.[1] || '', level: bm?.[2] ? `${bm[2]}-${bm[3]}` : '',
+        sections: (secText.toUpperCase().match(/\b[A-Z]\b/g) || []), teachers,
+      });
+    });
+
+  }
+  return { slots: Object.values(slotTimes).sort((a, b) => a.label.localeCompare(b.label)), exams };
 }

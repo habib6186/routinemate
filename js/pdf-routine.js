@@ -13,7 +13,7 @@
 // anchor of one cell. Course and teacher text belongs to the nearest room
 // to its left. Long sections wrap onto the next line ("CSE113(RE_C(3" / "C))").
 
-import { DAYS, parseTimeRange } from './parser.js';
+import { DAYS, parseTimeRange, findDay } from './parser.js';
 
 const ROOM = /^[A-Z]{1,4}\d?-\d{2,4}(\([A-Z]\))?$/;
 const COURSE_START = /^([A-Z]{2,4})(\d{3})\s*\(\s*([A-Z0-9_]+)/;
@@ -144,4 +144,99 @@ export function parseSeatPlanPdfItems(items) {
     }
   }
   return seats;
+}
+
+// Class routines laid out by level and term (EEE and others): each time slot
+// has three columns, "L-T-S" (level-term section, "4-2 D"), "Course" (a
+// numeric code with its section or lab group, "0713-325 D", "0713-224 D1")
+// and "TI" (teacher initial). Rooms run down the left edge, one day per page
+// (a page may hold a theory block and a lab block).
+// The section is written "4-2_D" (level 4, term 2, section D), lab groups
+// "4-2_D1", so a search for "4-2 D" finds both.
+const LTS = /\b([1-5])\s*-\s*([1-3])\s*([A-Z]\d?)\b/g;
+const NUM_COURSE = /\b(\d{4}\s*-\s*\d{3})\s*([A-Z]\d?)?(?![\d-])/g;
+const TI = /^[A-Z]{2,5}$/;
+
+export function parseLtsRoutinePdfItems(items) {
+  const entries = [];
+  const rooms = new Set();
+  const slotSet = new Map();
+  const rowsOf = list => {
+    const rows = [];
+    for (const it of [...list].sort((a, b) => a.y - b.y || a.x - b.x)) {
+      const row = rows.find(r => Math.abs(r.y - it.y) <= 3);
+      if (row) row.items.push(it); else rows.push({ y: it.y, items: [it] });
+    }
+    return rows;
+  };
+
+  for (const p of [...new Set(items.map(i => i.page))].sort((a, b) => a - b)) {
+    const page = items.filter(i => i.page === p);
+    const day = page.map(i => findDay(i.text)).find(Boolean);
+    if (!day) continue;
+    const rows = rowsOf(page);
+    // each block starts with a row of times, then a row of "L-T-S Course TI" headers
+    const blocks = [];
+    rows.forEach((r, k) => {
+      const times = r.items.filter(i => parseTimeRange(i.text));
+      const hdr = rows[k + 1]?.items.filter(i => /^L-?T-?S$/i.test(i.text)) || [];
+      if (times.length >= 3 && hdr.length >= 2) blocks.push({ k, times, cols: hdr.map(h => h.x).sort((a, b) => a - b) });
+    });
+    blocks.forEach((b, n) => {
+      const endK = n + 1 < blocks.length ? blocks[n + 1].k : rows.length;
+      // each L-T-S column belongs to the first time header to its right
+      const slots = b.cols.map((x, c) => {
+        const t = b.times.filter(i => i.x > x - 5).sort((a, b2) => a.x - b2.x)[0];
+        const tr = t && parseTimeRange(t.text);
+        return tr && { x0: x - 4, x1: c + 1 < b.cols.length ? b.cols[c + 1] - 4 : Infinity, ...tr };
+      }).filter(Boolean);
+      const body = rows.slice(b.k + 2, endK).flatMap(r => r.items);
+      // room labels on the left edge; label lines close together form one room
+      const labels = body.filter(i => i.x < Math.min(...b.cols) - 4).sort((a, c) => a.y - c.y);
+      const roomRows = [];
+      for (const l of labels) {
+        const last = roomRows.at(-1);
+        // "Civil-A" / "(3rd Floor)" / "Physics Lab" is one room; "108" / "201" are two
+        const goesOn = /^\(/.test(l.text) || /^lab$/i.test(l.text) || (/\)$/.test(last?.name || '') && /^[A-Za-z]+( lab)?$/i.test(l.text));
+        if (last && l.y - last.yEnd <= 10 && goesOn) { last.name += ' ' + l.text; last.yEnd = l.y; }
+        else roomRows.push({ name: l.text, y: l.y, yEnd: l.y });
+      }
+      if (!roomRows.length) return;
+      for (const r of roomRows) rooms.add(r.name.replace(/\s+/g, ' ').trim().toUpperCase());
+      const cells = new Map();
+      for (const it of body) {
+        if (it.x < Math.min(...b.cols) - 4) continue;
+        const slot = slots.find(s => it.x >= s.x0 && it.x < s.x1);
+        if (!slot) continue;
+        const room = roomRows.reduce((best, r) => {
+          const d = it.y < r.y ? r.y - it.y : it.y > r.yEnd ? it.y - r.yEnd : 0;
+          return d < best.d ? { r, d } : best;
+        }, { r: null, d: Infinity });
+        if (!room.r || room.d > 14) continue;
+        const key = room.r.name + '|' + slot.start;
+        if (!cells.has(key)) cells.set(key, { room: room.r.name, slot, items: [] });
+        cells.get(key).items.push(it);
+      }
+      for (const { room, slot, items: its } of cells.values()) {
+        const text = its.sort((a, c) => a.y - c.y || a.x - c.x).map(i => i.text).join(' ');
+        const levels = [...text.matchAll(LTS)];
+        const courses = [...text.replace(LTS, ' ').matchAll(NUM_COURSE)];
+        const teacher = text.replace(LTS, ' ').replace(NUM_COURSE, ' ').split(/\s+/).find(w => TI.test(w)) || '';
+        if (!courses.length) continue;
+        const roomName = room.replace(/\s+/g, ' ').trim().toUpperCase();
+        rooms.add(roomName);
+        slotSet.set(slot.start, { start: slot.start, end: slot.end });
+        courses.forEach((c, i) => {
+          const lv = levels[Math.min(i, levels.length - 1)];
+          const group = c[2] || lv?.[3] || '';
+          const section = lv ? `${lv[1]}-${lv[2]}_${group}` : group;
+          const course = c[1].replace(/\s+/g, '');
+          if (entries.some(e => e.day === day && e.start === slot.start && e.room === roomName && e.course === course && e.section === section)) return;
+          entries.push({ day, start: slot.start, end: slot.end, room: roomName, course, section, teacher });
+        });
+      }
+    });
+  }
+  const slots = [...slotSet.values()].sort((a, b) => a.start.localeCompare(b.start));
+  return { slots, rooms: [...rooms].sort(), entries, teachers: {} };
 }
