@@ -29,22 +29,6 @@
     "date": "2026-12-20"
    }
   },
-  "itm": {
-   "class": {
-    "notice": 4002,
-    "title": "Class routine fall 2026",
-    "file": "https://webbackend.daffodilvarsity.edu.bd/noticeFile/v4-itm-routine-fall-2026-ce9226cec4.pdf",
-    "date": "2026-12-20"
-   }
-  },
-  "mct": {
-   "exam": {
-    "notice": 4085,
-    "title": "Final Examination Routine Fall-2026",
-    "file": "https://webbackend.daffodilvarsity.edu.bd/noticeFile/final-examination-routine-fall-2026-mct-019b22f2e9.pdf",
-    "date": "2026-12-20"
-   }
-  },
   "eee": {
    "exam": {
     "notice": 4074,
@@ -56,14 +40,6 @@
     "notice": 4048,
     "title": "EEE Class Routine - Fall'26 [Version 5.0]",
     "file": "https://webbackend.daffodilvarsity.edu.bd/noticeFile/eee-class-routine-fall26-version-50-bfdb8b7c60.pdf",
-    "date": "2026-12-20"
-   }
-  },
-  "english": {
-   "class": {
-    "notice": 4017,
-    "title": "The Fall 2026 Semester Class Schedule (V-0.7)",
-    "file": "https://webbackend.daffodilvarsity.edu.bd/noticeFile/fall-2026-v-07-1-e99f96ca9b.xlsx",
     "date": "2026-12-20"
    }
   }

@@ -84,6 +84,9 @@ async function readFile(buf) {
   return null;
 }
 
+// exams with a date, a start time and a batch or section are usable
+const goodExams = p => p.exams.filter(e => e.date && e.start && (e.batch || e.sections?.length)).length;
+
 function best(tries, score) {
   let top = null, topScore = -1;
   for (const t of tries) {
@@ -108,15 +111,20 @@ async function handle(dept, type, notice, fileUrl) {
     const tries = file.kind === 'xlsx' ? [() => parseRoutine(file.sheets)]
       : [() => parseClassRoutinePdfItems(file.items), () => parseLtsRoutinePdfItems(file.items), () => parseRoutine(pdfItemsToSheets(file.items))];
     const parsed = best(tries, p => p.entries.length);
-    if (!parsed.entries.length) { console.log(`  no classes found in ${fileUrl}`); return false; }
+    // a handful of classes means the layout was misread, not a real routine
+    // a handful of classes, or classes with no section, means the layout was
+    // misread; better no routine than a wrong one
+    const n = parsed?.entries.length || 0;
+    if (n < 20 || parsed.entries.filter(e => e.section).length < 0.6 * n) { console.log(`  could not read the classes in ${fileUrl} (${n})`); return false; }
     writeJson(dept.file, { meta, ...parsed });
     console.log(`  class routine: ${parsed.entries.length} classes`);
   } else {
     const current = readJson(dept.exams, { slots: [], exams: [], seats: [] });
     if (type === 'exam') {
       const parsed = file.kind === 'xlsx' ? parseExamGrid(file.sheets)
-        : best([() => parseExamPdfItems(file.items), () => parseListExamPdfItems(file.items)], p => p.exams.filter(e => e.date && e.batch).length);
-      if (!parsed.exams.length) { console.log(`  no exams found in ${fileUrl}`); return false; }
+        : best([() => parseExamPdfItems(file.items), () => parseListExamPdfItems(file.items)], goodExams);
+      const n = parsed?.exams.length || 0;
+      if (n < 3 || goodExams(parsed) < 0.6 * n) { console.log(`  could not read the exams in ${fileUrl} (${n})`); return false; }
       writeJson(dept.exams, { ...current, meta, slots: parsed.slots, exams: parsed.exams });
       console.log(`  exam routine: ${parsed.exams.length} exams`);
     } else {
@@ -156,7 +164,7 @@ export function noticeList(html) {
 // and its seat plan count; midterm, retake and improvement ones are skipped.
 export function listedType(n) {
   const t = n.title;
-  if (/mid[\s-]?term|retake|improvement|make[\s-]?up|re-?schedul/i.test(t)) return null;
+  if (/mid[\s-]?term|miterm|retake|improvement|make[\s-]?up|re-?schedul/i.test(t)) return null;
   const type = noticeType(t);
   if (type) return type;
   if (/class schedule/i.test(n.category) && !/exam/i.test(t)) return 'class';
@@ -208,10 +216,13 @@ async function updateFaculty() {
     if (!dept.facultyPage) continue;
     const old = readJson(dept.faculty, { directory: [], initials: {} });
     const fresh = old.checked && Date.now() - Date.parse(old.checked) < 7 * 86400000;
-    if (fresh) continue;
+    const routine = readJson(dept.file, { entries: [] });
+    const inis = [...new Set(routine.entries.map(e => e.teacher))].filter(t => /^[A-Z]{2,6}$/.test(t));
+    // within the week, only redo the initials when the routine's initials changed
+    if (fresh && inis.length === Object.keys(old.initials || {}).length && inis.every(i => old.initials[i])) continue;
 
-    const directory = [];
-    for (let page = 0; page < 30; page++) {
+    const directory = fresh ? old.directory : [];
+    for (let page = 0; !fresh && page < 30; page++) {
       const url = config.facultySite + (page === 0
         ? config.facultyListPage.replace('{dept}', dept.facultyPage)
         : config.facultyListMore.replace('{dept}', dept.facultyPage).replace('{offset}', page * 20));
@@ -223,7 +234,7 @@ async function updateFaculty() {
     }
     if (!directory.length) continue;
 
-    for (const d of directory) {
+    for (const d of fresh ? [] : directory) {
       const before = old.directory.find(o => o.profile === d.profile) || {};
       Object.assign(d, { email: before.email || '', phone: before.phone || '', cell: before.cell || '' });
       if (!d.profile) continue;
@@ -241,10 +252,8 @@ async function updateFaculty() {
       official = { ...official, ...parseInitialsTable(rows) };
     }
     const overrides = readJson(`data/${dept.id}/faculty-overrides.json`, {});
-    const routine = readJson(dept.file, { entries: [] });
-    const inis = [...new Set(routine.entries.map(e => e.teacher))].filter(t => /^[A-Z]{2,6}$/.test(t));
     const built = buildFaculty(directory, inis, official, overrides);
-    writeJson(dept.faculty, { updated: today(), checked: new Date().toISOString(), source: config.facultySite, ...built });
+    writeJson(dept.faculty, { updated: today(), checked: fresh ? old.checked : new Date().toISOString(), source: config.facultySite, ...built });
     const counts = {};
     for (const v of Object.values(built.initials)) counts[v.status] = (counts[v.status] || 0) + 1;
     console.log(`${dept.short}: ${directory.length} faculty in the directory; initials ${JSON.stringify(counts)}`);
