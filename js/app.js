@@ -47,6 +47,20 @@ const todayName = () => R.dayName(new Date());
 const defaultDay = () => (WEEK.includes(todayName()) ? todayName() : 'Saturday');
 const timeRange = c => `${R.prettyTime(c.start)} – ${R.prettyTime(c.end)}`;
 const mySection = () => store.get(KEY.section(dept.id));
+// Examples in the search boxes come from the department's own routine: the
+// newest batch's section A ("73_A"), or the first level-term ("1-1_A").
+function sectionExample() {
+  const secs = (data?.entries || []).map(e => e.section).filter(Boolean);
+  const batches = secs.map(s => +(s.match(/^(\d{2,3})_/) || [])[1]).filter(Boolean);
+  if (batches.length) {
+    const b = Math.max(...batches);
+    return secs.includes(`${b}_A`) ? `${b}_A` : secs.filter(s => s.startsWith(`${b}_`)).sort()[0];
+  }
+  const lt = secs.filter(s => /^\d-\d_/.test(s)).sort();
+  if (lt.length) return lt.includes(`${lt[0].slice(0, 3)}_A`) ? `${lt[0].slice(0, 3)}_A` : lt[0];
+  return '';
+}
+const withExample = (label, ex) => (ex ? `${label}, for example ${ex}` : label);
 const cleanSection = v => String(v || '').trim().toUpperCase().replace(/[\s-]/g, '_');
 const pageHead = (title, sub) => `<div class="page-head"><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>`;
 const emptyBox = (icon, text) => `<div class="empty">${ic(icon)}${text}</div>`;
@@ -135,7 +149,7 @@ function pageMy() {
       <h1>Find your class routine</h1>
       <div class="sub">${esc(dept.name)}</div>
       <form class="row" id="pickSection" style="margin-top:14px">
-        <input type="text" name="section" list="secList" placeholder="Your section, for example 65_A" required autocomplete="off">
+        <input type="text" name="section" list="secList" placeholder="${esc(withExample('Your section', sectionExample()))}" required autocomplete="off">
         <button class="btn primary">Show my routine</button>
       </form>${datalist('secList', R.listOf(data, 'section').filter(s => /^\d/.test(s) && !/\d$/.test(s)))}
     </div>
@@ -190,9 +204,9 @@ function pageMy() {
 
 // ---------- page: search ----------
 const SEARCH_TYPES = {
-  section: { label: 'Section', key: 'section', find: R.classesForSection, hint: 'Section, for example 65_A', show: ['room', 'teacher'] },
-  room:    { label: 'Room', key: 'room', find: R.classesForRoom, hint: 'Room, for example KT-219', show: ['section', 'teacher'] },
-  course:  { label: 'Course', key: 'course', find: R.classesForCourse, hint: 'Course code, for example CSE413', show: ['section', 'room', 'teacher'] },
+  section: { label: 'Section', key: 'section', find: R.classesForSection, hint: () => withExample('Section', sectionExample()), show: ['room', 'teacher'] },
+  room:    { label: 'Room', key: 'room', find: R.classesForRoom, hint: () => withExample('Room', data?.rooms?.[0]), show: ['section', 'teacher'] },
+  course:  { label: 'Course', key: 'course', find: R.classesForCourse, hint: () => withExample('Course code', data?.entries?.[0]?.course), show: ['section', 'room', 'teacher'] },
 };
 
 function pageSearch() {
@@ -208,7 +222,7 @@ function pageSearch() {
       ${Object.entries(SEARCH_TYPES).map(([k, v]) => `<button class="chip ${k === state.searchType ? 'active' : ''}" data-stype="${k}">${v.label}</button>`).join('')}
     </div>
     <form class="row" id="searchForm">
-      <label class="search-box">${ic('search')}<input type="search" name="q" list="sList" value="${esc(q)}" placeholder="${t.hint}" autocomplete="off"></label>
+      <label class="search-box">${ic('search')}<input type="search" name="q" list="sList" value="${esc(q)}" placeholder="${esc(t.hint())}" autocomplete="off"></label>
       <button class="btn primary">Search</button>
     </form>${datalist('sList', R.listOf(data, t.key))}
   </div>
@@ -407,7 +421,7 @@ function pageExams() {
   return `${sampleNotice(exams.meta)}${pageHead('Exams', 'Your exam dates, times and rooms from the exam routine and seat plan.')}
   <div class="card">
     <form class="form-grid" id="examForm">
-      <input type="text" name="section" value="${esc(section)}" list="secList" placeholder="Section, for example 65_A" required autocomplete="off">
+      <input type="text" name="section" value="${esc(section)}" list="secList" placeholder="${esc(withExample('Section', sectionExample()))}" required autocomplete="off">
       ${exams.seats?.some(s => s.idFrom) ? `<input type="text" name="studentId" value="${esc(studentId)}" placeholder="Student ID (optional)" autocomplete="off" inputmode="numeric">` : ''}
       <button class="btn primary">Show exams</button>
     </form>${datalist('secList', R.listOf(data, 'section').filter(s => /^\d/.test(s) && !/\d$/.test(s)))}

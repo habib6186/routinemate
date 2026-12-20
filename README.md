@@ -9,7 +9,7 @@ The data updates by itself: every 3 hours a scheduled job checks DIU's public no
 ## Features
 
 - **Departments**: all 34 DIU departments in the top bar. Each keeps its own routine, faculty, exams and saved section; a department's data appears as soon as it posts a routine on the notice board.
-- **My routine**: choose your section (for example `65_A`) once.
+- **My routine**: choose your section (for example `73_A`; the box shows the newest batch of the chosen department) once.
   - "Now" and "Next" class for today, day tabs (Saturday to Thursday), whole-week table
   - **Add to calendar** (`.ics` with weekly repeating classes) and **Print or save PDF**
 - **Faculty**: search by name or initial. Everyone in the routine by their DIU initial, plus everyone on DIU's faculty page. Each page shows
