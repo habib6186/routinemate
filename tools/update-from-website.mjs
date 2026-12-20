@@ -49,7 +49,7 @@ export function noticeTitle(html) {
 
 export function attachedFiles(html, base) {
   const links = [...html.matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map(m => m[1])
-    .filter(h => /noticeFile|download-file|\.(pdf|xlsx)(\?|$)/i.test(h));
+    .filter(h => /noticeFile|download-file/i.test(h));
   return [...new Set(links.map(h => new URL(h.replace(/ /g, '%20'), base).href))];
 }
 
@@ -128,7 +128,9 @@ export function noticeList(html) {
     if (!title || out.some(o => o.id === +m[1])) return;
     const after = html.slice(m.index + m[0].length, hits[i + 1]?.index ?? m.index + 3000).replace(/<[^>]+>/g, ' ');
     const category = (after.match(/Class Schedule|Examination|Academic|Administrative|Tuition Fee/i) || [''])[0];
-    out.push({ id: +m[1], title, category });
+    const d = after.match(/(\d{1,2})(?:st|nd|rd|th)?\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})/i);
+    const date = d ? new Date(`${d[2]} ${d[1]}, ${d[3]} UTC`).toISOString().slice(0, 10) : '';
+    out.push({ id: +m[1], title: title.replace(/&#0?39;/g, "'"), category, date });
   });
   return out;
 }
@@ -144,6 +146,12 @@ export function listedType(n) {
   return null;
 }
 
+// Posted within the last 150 days (about one semester), going by the date
+// listed with the notice.
+export function isRecent(n, now = Date.now()) {
+  return !!n.date && now - Date.parse(n.date) < 150 * 86400000;
+}
+
 // Each department has its own notice page on DIU's site
 // (/department-notice/cse). The newest class routine, final exam routine and
 // seat plan listed there are read, unless they were read on an earlier run.
@@ -157,6 +165,7 @@ async function checkNotices() {
     if (notices.length) state.lastNotice = Math.max(state.lastNotice || 0, ...notices.map(n => n.id));
     const done = new Set();
     for (const n of notices) {
+      if (!isRecent(n)) continue; // an old semester's routine is no use
       const type = listedType(n);
       if (!type || done.has(type)) continue;
       done.add(type); // only the newest of each kind

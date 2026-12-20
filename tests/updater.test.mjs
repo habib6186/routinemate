@@ -7,7 +7,7 @@ import { parseRoutine } from '../js/parser.js';
 test('notice title and attached files', () => {
   const html = '<html><head><title>CSE Final Examination Routine, Fall-2026</title></head><body>' +
     '<a href="/noticeFile/cse exam routine.pdf">Download</a><a href="/about">About</a>' +
-    '<a href="https://daffodilvarsity.edu.bd/download-file/4200">file</a></body></html>';
+    '<a href="https://daffodilvarsity.edu.bd/download-file/4200">file</a><a href="/photos/pdf/Report.pdf">footer</a></body></html>';
   assert.equal(noticeTitle(html), 'CSE Final Examination Routine, Fall-2026');
   assert.deepEqual(attachedFiles(html, 'https://daffodilvarsity.edu.bd/noticed/3791'), [
     'https://daffodilvarsity.edu.bd/noticeFile/cse%20exam%20routine.pdf',
@@ -43,7 +43,7 @@ test('notice titles find the right department and type', () => {
   assert.ok(depts.every(d => d.notice), 'every department has a notice page');
 });
 
-import { noticeList, listedType } from '../tools/update-from-website.mjs';
+import { noticeList, listedType, isRecent } from '../tools/update-from-website.mjs';
 
 test('department notice page: newest class routine, final exam routine and seat plan', () => {
   const row = (id, title, cat) => `<div class="item"><a href="https://webbackend.daffodilvarsity.edu.bd/noticed/${id}"><i class="fa"></i> ${title}</a>` +
@@ -57,7 +57,10 @@ test('department notice page: newest class routine, final exam routine and seat 
     row(3999, 'Final Improvement Examination Routine for Summer 2026', 'Examination');
   const list = noticeList(html);
   assert.equal(list.length, 7);
-  assert.deepEqual(list[3], { id: 4046, title: 'CSE Class Routine Version 5.1 - Fall 2026', category: 'Class Schedule' });
+  assert.deepEqual(list[3], { id: 4046, title: 'CSE Class Routine Version 5.1 - Fall 2026', category: 'Class Schedule', date: '2026-12-15' });
+  assert.equal(isRecent(list[3], Date.parse('2026-12-21')), true);
+  assert.equal(isRecent({ date: '2021-05-02' }, Date.parse('2026-12-21')), false);
+  assert.equal(isRecent({ date: '' }), false);
   assert.deepEqual(list.map(listedType), ['seat', 'exam', null, 'class', null, 'class', null]);
   assert.equal(listedType({ title: 'Fall 2026 timetable (BBA)', category: 'Class Schedule' }), 'class');
 });
