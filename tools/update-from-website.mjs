@@ -84,6 +84,14 @@ async function readFile(buf) {
   return null;
 }
 
+// A seat plan belongs to one exam routine. When a new routine comes (next
+// semester), an old seat plan whose dates are not in it is dropped, so last
+// semester's rooms are never shown for this semester's exams.
+export function seatsFor(seats = [], exams = []) {
+  const dates = new Set(exams.map(e => e.date));
+  return seats.length && seats.some(x => dates.has(x.date)) ? seats : [];
+}
+
 // exams with a date, a start time and a batch or section are usable
 const goodExams = p => p.exams.filter(e => e.date && e.start && (e.batch || e.sections?.length)).length;
 
@@ -126,11 +134,11 @@ async function handle(dept, type, notice, fileUrl) {
         : best([() => parseExamPdfItems(file.items), () => parseListExamPdfItems(file.items)], goodExams);
       const n = parsed?.exams.length || 0;
       if (n < 3 || goodExams(parsed) < 0.6 * n) { console.log(`  could not read the exams in ${fileUrl} (${n})`); return false; }
-      writeJson(dept.exams, { ...current, meta, slots: parsed.slots, exams: parsed.exams });
+      writeJson(dept.exams, { ...current, meta, slots: parsed.slots, exams: parsed.exams, seats: seatsFor(current.seats, parsed.exams) });
       console.log(`  exam routine: ${parsed.exams.length} exams`);
     } else {
       const seats = file.kind === 'xlsx' ? parseSeatPlan(file.sheets) : parseSeatPlanPdfItems(file.items);
-      if (!seats.length) return false;
+      if (seats.length < 10 || seats.filter(x => x.room && x.section).length < 0.6 * seats.length) { console.log(`  could not read the seat plan in ${fileUrl} (${seats.length})`); return false; }
       writeJson(dept.exams, { ...current, seats, seatMeta: meta });
       console.log(`  seat plan: ${seats.length} rows`);
     }
@@ -234,6 +242,11 @@ async function updateFaculty() {
       directory.push(...people);
     }
     if (!directory.length) continue;
+    // a page that failed half way gives a short list; keep the full old one
+    if (!fresh && directory.length < 0.7 * old.directory.length) {
+      console.log(`${dept.short}: faculty page gave ${directory.length} people, before ${old.directory.length}; kept the old list`);
+      continue;
+    }
 
     for (const d of fresh ? [] : directory) {
       const before = old.directory.find(o => o.profile === d.profile) || {};
@@ -241,7 +254,8 @@ async function updateFaculty() {
       if (!d.profile) continue;
       await new Promise(r => setTimeout(r, 300)); // be gentle with the university site
       const res = await get(d.profile).catch(() => null);
-      if (res) Object.assign(d, parseFacultyProfile(await res.text()));
+      // a field the profile no longer shows (or a changed page) never erases a known one
+      if (res) for (const [k, v] of Object.entries(parseFacultyProfile(await res.text()))) if (v) d[k] = v;
     }
 
     let official = {};

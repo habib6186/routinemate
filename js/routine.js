@@ -29,18 +29,22 @@ export function classesForCourse(data, course) {
 }
 
 // Rooms with no class on that day and time slot.
+// A class counts if it overlaps the slot, so a lab that runs across two
+// slots keeps its room busy in both.
+const overlaps = (c, slot) => c.start < slot.end && slot.start < c.end;
 export function freeRooms(data, day, start) {
-  const used = new Set(data.entries.filter(e => e.day === day && e.start === start).map(e => e.room));
+  const slot = data.slots.find(s => s.start === start) || { start, end: start };
+  const used = new Set(data.entries.filter(e => e.day === day && (e.start === start || overlaps(e, slot))).map(e => e.room));
   return data.rooms.filter(r => !used.has(r));
 }
 
 // For each teaching day, the time slots where the teacher has no class.
-// (Saturday to Thursday; Friday is off.)
+// (Saturday to Thursday, and Friday when the routine has Friday classes.)
 export function teacherFreeSlots(data, initial) {
   const classes = classesForTeacher(data, initial);
-  return DAYS.slice(0, 6).map(day => ({
+  return weekDays(data).map(day => ({
     day,
-    free: data.slots.filter(s => !classes.some(c => c.day === day && c.start === s.start)),
+    free: data.slots.filter(s => !classes.some(c => c.day === day && (c.start === s.start || overlaps(c, s)))),
     busy: classes.filter(c => c.day === day),
   }));
 }
@@ -80,6 +84,18 @@ export function groupByDay(classes) {
   return DAYS.filter(d => out[d]).map(d => ({ day: d, classes: out[d] }));
 }
 
+// Classes run on Dhaka time (UTC+6, no daylight saving), whatever time zone
+// the phone is set to. Returns a Date whose local hours and day are Dhaka's.
+export function dhakaNow(now = new Date()) {
+  return new Date(now.getTime() + (now.getTimezoneOffset() + 360) * 60000);
+}
+
+// The days to show: Saturday to Thursday, and Friday too when the routine has
+// Friday classes (weekend programmes).
+export function weekDays(data) {
+  return DAYS.filter(d => d !== 'Friday' || data?.entries?.some(e => e.day === 'Friday'));
+}
+
 // JS Date -> "Saturday" etc. (getDay(): 0 = Sunday)
 export function dayName(date) {
   return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][date.getDay()];
@@ -87,7 +103,7 @@ export function dayName(date) {
 const hhmm = date => String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
 
 // The class going on right now, and the next one today.
-export function nowAndNext(classes, date = new Date()) {
+export function nowAndNext(classes, date = dhakaNow()) {
   const today = classes.filter(c => c.day === dayName(date));
   const t = hhmm(date);
   return {

@@ -16,7 +16,6 @@ import { buildIcs } from './ics.js';
 
 const app = document.getElementById('app');
 const deptSelect = document.getElementById('dept');
-const WEEK = DAYS.slice(0, 6); // Saturday to Thursday
 
 // localStorage can be missing (private mode, some embedded viewers), so never let it crash the app.
 const store = {
@@ -43,8 +42,10 @@ const state = { myDay: null, searchType: 'section', searchText: '', freeDay: nul
 // ---------- helpers ----------
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ic = name => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-const todayName = () => R.dayName(new Date());
-const defaultDay = () => (WEEK.includes(todayName()) ? todayName() : 'Saturday');
+const todayName = () => R.dayName(R.dhakaNow());
+// Saturday to Thursday, plus Friday when this department has Friday classes
+const week = () => R.weekDays(data);
+const defaultDay = () => (week().includes(todayName()) ? todayName() : 'Saturday');
 const timeRange = c => `${R.prettyTime(c.start)} – ${R.prettyTime(c.end)}`;
 const mySection = () => store.get(KEY.section(dept.id));
 // Examples in the search boxes come from the department's own routine: the
@@ -86,7 +87,7 @@ function classRow(c, show = ['room', 'teacher', 'section']) {
 
 function weekTable(classes, cellText, emptyText = '') {
   const head = data.slots.map(s => `<th>${R.prettyTime(s.start)}</th>`).join('');
-  const rows = WEEK.map(day => {
+  const rows = week().map(day => {
     const tds = data.slots.map(s => {
       const hits = classes.filter(c => c.day === day && c.start === s.start);
       return hits.length ? `<td class="has">${hits.map(cellText).join('<hr>')}</td>` : `<td class="free-cell">${emptyText}</td>`;
@@ -108,7 +109,7 @@ function freeRanges(slots) {
 }
 
 function dayChips(active, attr, marks = new Set()) {
-  return `<div class="chips days" role="tablist">${WEEK.map(d => `<button class="chip day ${d === active ? 'active' : ''}" data-${attr}="${d}">
+  return `<div class="chips days" style="grid-template-columns:repeat(${week().length},minmax(0,1fr))">${week().map(d => `<button class="chip day ${d === active ? 'active' : ''}" aria-pressed="${d === active}" aria-label="${d}" data-${attr}="${d}">
     ${d.slice(0, 3)}<small>${d === todayName() ? 'Today' : '&nbsp;'}</small>${marks.has(d) ? '<span class="dot"></span>' : ''}</button>`).join('')}</div>`;
 }
 
@@ -117,6 +118,7 @@ function datalist(id, items) {
 }
 
 function sampleNotice(meta = data.meta) {
+  if (meta === data.meta && data.imported) return `<div class="notice">${ic('info')}<span>You are seeing a routine file you imported, not the online one. <a href="#update">Settings</a> has the button to go back.</span></div>`;
   return meta?.sample ? `<div class="notice">${ic('info')}<span>This is <b>sample data</b>. The real routine shows here once it is loaded.</span></div>` : '';
 }
 
@@ -149,7 +151,7 @@ function pageMy() {
       <h1>Find your class routine</h1>
       <div class="sub">${esc(dept.name)}</div>
       <form class="row" id="pickSection" style="margin-top:14px">
-        <input type="text" name="section" list="secList" placeholder="${esc(withExample('Your section', sectionExample()))}" required autocomplete="off">
+        <input type="text" name="section" aria-label="Your section" list="secList" placeholder="${esc(withExample('Your section', sectionExample()))}" required autocomplete="off">
         <button class="btn primary">Show my routine</button>
       </form>${datalist('secList', R.listOf(data, 'section').filter(s => /^\d/.test(s) && !/\d$/.test(s)))}
     </div>
@@ -166,9 +168,10 @@ function pageMy() {
   const { now, next, today } = R.nowAndNext(classes);
   state.myDay ||= defaultDay();
   const dayClasses = classes.filter(c => c.day === state.myDay);
-  const hour = new Date().getHours();
+  const dhaka = R.dhakaNow();
+  const hour = dhaka.getHours();
   const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-  const dateText = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const dateText = dhaka.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
   const nn = (label, c, live) => `<div class="nn ${live && c ? 'live' : ''}">
       <div class="label">${label}</div>
@@ -222,7 +225,7 @@ function pageSearch() {
       ${Object.entries(SEARCH_TYPES).map(([k, v]) => `<button class="chip ${k === state.searchType ? 'active' : ''}" data-stype="${k}">${v.label}</button>`).join('')}
     </div>
     <form class="row" id="searchForm">
-      <label class="search-box">${ic('search')}<input type="search" name="q" list="sList" value="${esc(q)}" placeholder="${esc(t.hint())}" autocomplete="off"></label>
+      <label class="search-box">${ic('search')}<input type="search" name="q" aria-label="Search" list="sList" value="${esc(q)}" placeholder="${esc(t.hint())}" autocomplete="off"></label>
       <button class="btn primary">Search</button>
     </form>${datalist('sList', R.listOf(data, t.key))}
   </div>
@@ -245,7 +248,7 @@ function pageFaculty() {
   const findText = t => [t.initial, t.name, ...(t.candidates || []).map(c => c.name)].join(' ').toLowerCase();
   return `${sampleNotice()}${pageHead('Faculty', `Search by name or initial. ${list.length} initials in the ${esc(dept.short)} routine, ${directory.length} people on DIU's ${esc(dept.short)} faculty page.`)}
   <div class="card" style="padding:12px">
-    <label class="search-box">${ic('search')}<input type="search" id="facultyFilter" placeholder="Name or initial, for example Hasan or ABC" autocomplete="off"></label>
+    <label class="search-box">${ic('search')}<input type="search" id="facultyFilter" aria-label="Search faculty" placeholder="Name or initial, for example Hasan or ABC" autocomplete="off"></label>
   </div>
   <p class="day-title" style="margin:4px 2px 8px">Teaching this semester</p>
   <div class="teacher-grid" id="facultyGrid">
@@ -272,8 +275,10 @@ const initialsOf = name => String(name).replace(/\b(Professor|Prof|Dr|Mr|Mrs|Ms|
 function contactFacts(p) {
   const fact = (icon, label, value, href) => `<div class="fact"><span>${ic(icon)}${label}</span><b>${value
     ? (href ? `<a href="${esc(href)}">${esc(value)}</a>` : esc(value)) : '<span class="muted" style="font-weight:500">Not published</span>'}</b></div>`;
-  const tel = v => 'tel:' + String(v).replace(/[^\d+]/g, '');
-  return `${fact('mail', 'Email', p.email, p.email ? 'mailto:' + p.email : '')}
+  // "+8809617901233, 9138234, Ext-65108" holds several numbers: call the first
+  const tel = v => 'tel:' + String(v).split(/[,;/]|\bext\b|\bor\b/i)[0].replace(/[^\d+]/g, '');
+  const firstEmail = v => String(v).split(/[,;\s]+/).find(x => x.includes('@')) || v;
+  return `${fact('mail', 'Email', p.email, p.email ? 'mailto:' + firstEmail(p.email) : '')}
     ${fact('phone', 'Phone', p.phone, p.phone ? tel(p.phone) : '')}
     ${p.cell ? fact('phone', 'Cell phone', p.cell, tel(p.cell)) : ''}
     ${fact('pin', 'Office room', p.office)}`;
@@ -376,7 +381,7 @@ function dateParts(iso) {
 }
 function daysUntil(iso) {
   const [y, m, d] = iso.split('-').map(Number);
-  const t = new Date(); t.setHours(0, 0, 0, 0);
+  const t = R.dhakaNow(); t.setHours(0, 0, 0, 0);
   return Math.round((new Date(y, m - 1, d) - t) / 86400000);
 }
 
@@ -421,7 +426,7 @@ function pageExams() {
   return `${sampleNotice(exams.meta)}${pageHead('Exams', 'Your exam dates, times and rooms from the exam routine and seat plan.')}
   <div class="card">
     <form class="form-grid" id="examForm">
-      <input type="text" name="section" value="${esc(section)}" list="secList" placeholder="${esc(withExample('Section', sectionExample()))}" required autocomplete="off">
+      <input type="text" name="section" aria-label="Section" value="${esc(section)}" list="secList" placeholder="${esc(withExample('Section', sectionExample()))}" required autocomplete="off">
       ${exams.seats?.some(s => s.idFrom) ? `<input type="text" name="studentId" value="${esc(studentId)}" placeholder="Student ID (optional)" autocomplete="off" inputmode="numeric">` : ''}
       <button class="btn primary">Show exams</button>
     </form>${datalist('secList', R.listOf(data, 'section').filter(s => /^\d/.test(s) && !/\d$/.test(s)))}
@@ -437,7 +442,7 @@ function pageExams() {
 
 // ---------- page: free rooms ----------
 function currentSlot() {
-  const t = new Date().toTimeString().slice(0, 5);
+  const t = R.dhakaNow().toTimeString().slice(0, 5);
   const s = data.slots.find(s => t < s.end) || data.slots[0];
   return s?.start;
 }
@@ -516,8 +521,9 @@ function render(message) {
     deptSelect.innerHTML = departments.map(d => `<option value="${esc(d.id)}" ${d.id === dept.id ? 'selected' : ''}>${esc(d.short)}</option>`).join('');
   }
   const pages = { my: pageMy, search: pageSearch, faculty: pageFaculty, exams: pageExams, free: pageFree, update: pageUpdate };
-  app.innerHTML = member ? pageFacultyMember(decodeURIComponent(member[1]))
-    : person ? pagePerson(decodeURIComponent(person[1]))
+  const decode = v => { try { return decodeURIComponent(v); } catch { return v; } };
+  app.innerHTML = member ? pageFacultyMember(decode(member[1]))
+    : person ? pagePerson(decode(person[1]))
     : (pages[page] || pageMy)(message);
   window.scrollTo({ top: 0 });
 }
@@ -535,14 +541,17 @@ async function loadDepartment(id) {
   dept = departments.find(d => d.id === id) || departments[0];
   store.set(KEY.dept, dept.id);
   const emptyRoutine = { meta: {}, slots: [], rooms: [], entries: [], teachers: {} };
-  const savedData = store.get(KEY.data(dept.id));
-  const savedExams = store.get(KEY.exams(dept.id));
+  // a saved copy from "import by hand"; a broken one is dropped, not fatal
+  const saved = key => { try { return JSON.parse(store.get(key) || 'null'); } catch { store.remove(key); return null; } };
+  const savedData = saved(KEY.data(dept.id));
+  const savedExams = saved(KEY.exams(dept.id));
   const [routine, examData, faculty] = await Promise.all([
-    savedData ? JSON.parse(savedData) : fetchJson(dept.file, emptyRoutine),
-    savedExams ? JSON.parse(savedExams) : fetchJson(dept.exams, { meta: {}, slots: [], exams: [], seats: [] }),
+    savedData?.entries ? savedData : fetchJson(dept.file, emptyRoutine),
+    savedExams?.exams ? savedExams : fetchJson(dept.exams, { meta: {}, slots: [], exams: [], seats: [] }),
     fetchJson(dept.faculty, { directory: [], initials: {} }),
   ]);
-  data = routine;
+  data = { ...emptyRoutine, ...routine };
+  data.imported = !!savedData?.entries;
   // Faculty: who each routine initial is (see js/faculty.js buildFaculty).
   directory = faculty.directory || [];
   const person = url => directory.find(d => d.profile === url);
@@ -559,6 +568,7 @@ async function loadDepartment(id) {
   state.myDay = state.facultyDay = state.freeDay = state.freeSlot = null;
   state.building = 'All';
   state.examSection = '';
+  state.searchText = '';
 }
 
 async function switchDepartment(id) {
@@ -585,7 +595,7 @@ const IMPORTERS = {
   file: async (sheets, name) => {
     const parsed = parseRoutine(sheets);
     if (!parsed.entries.length) throw new Error('No classes were found. Is this the class routine file?');
-    data = { meta: { title: name, updated: new Date().toLocaleDateString() }, ...parsed, teachers: { ...data.teachers, ...parsed.teachers } };
+    data = { meta: { title: name, updated: new Date().toLocaleDateString() }, ...parsed, teachers: { ...data.teachers, ...parsed.teachers }, imported: true };
     saveData();
     return `Imported <b>${parsed.entries.length}</b> classes.`;
   },
