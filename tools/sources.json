@@ -1,0 +1,17 @@
+{
+ "site": "https://daffodilvarsity.edu.bd",
+ "noticePage": "/noticed/{id}",
+ "startAfterNotice": 3789,
+ "scanAhead": 40,
+ "facultySite": "https://faculty.daffodilvarsity.edu.bd",
+ "facultyListPage": "/teachers/{dept}.html",
+ "classRoutine": "class routine",
+ "examRoutine": "exam(ination)? routine",
+ "seatPlan": "seat plan|sitting arrangement",
+ "facultyInitials": {
+  "cse": [
+   "https://daffodilvarsity.edu.bd/download-file/600"
+  ]
+ },
+ "facultyListMore": "/teachers/{dept}/{offset}"
+}

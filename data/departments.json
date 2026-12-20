@@ -1,0 +1,332 @@
+[
+ {
+  "id": "cse",
+  "short": "CSE",
+  "name": "Computer Science and Engineering",
+  "match": "\\bCSE\\b|Computer Science (and|&) Engineering",
+  "file": "data/cse/routine.json",
+  "exams": "data/cse/exams.json",
+  "faculty": "data/cse/faculty.json",
+  "facultyPage": "cse"
+ },
+ {
+  "id": "swe",
+  "short": "SWE",
+  "name": "Software Engineering",
+  "match": "\\bSWE\\b|Software Engineering",
+  "file": "data/swe/routine.json",
+  "exams": "data/swe/exams.json",
+  "faculty": "data/swe/faculty.json",
+  "facultyPage": "swe"
+ },
+ {
+  "id": "cis",
+  "short": "CIS",
+  "name": "Computing and Information System",
+  "match": "\\bCIS\\b|Computing (and|&) Information System",
+  "file": "data/cis/routine.json",
+  "exams": "data/cis/exams.json",
+  "faculty": "data/cis/faculty.json",
+  "facultyPage": "cis"
+ },
+ {
+  "id": "itm",
+  "short": "ITM",
+  "name": "Information Technology and Management",
+  "match": "\\bITM\\b|Information Technology (and|&) Management",
+  "file": "data/itm/routine.json",
+  "exams": "data/itm/exams.json",
+  "faculty": "data/itm/faculty.json",
+  "facultyPage": "itm"
+ },
+ {
+  "id": "mct",
+  "short": "MCT",
+  "name": "Multimedia and Creative Technology",
+  "match": "\\bMCT\\b|Multimedia (and|&) Creative Technology",
+  "file": "data/mct/routine.json",
+  "exams": "data/mct/exams.json",
+  "faculty": "data/mct/faculty.json",
+  "facultyPage": "mct"
+ },
+ {
+  "id": "ice",
+  "short": "ICE",
+  "name": "Information and Communication Engineering",
+  "match": "\\bICE\\b|Information (and|&) Communication Engineering",
+  "file": "data/ice/routine.json",
+  "exams": "data/ice/exams.json",
+  "faculty": "data/ice/faculty.json",
+  "facultyPage": "ice"
+ },
+ {
+  "id": "eee",
+  "short": "EEE",
+  "name": "Electrical and Electronic Engineering",
+  "match": "\\bEEE\\b|Electrical (and|&) Electronic Engineering",
+  "file": "data/eee/routine.json",
+  "exams": "data/eee/exams.json",
+  "faculty": "data/eee/faculty.json",
+  "facultyPage": "eee"
+ },
+ {
+  "id": "civil",
+  "short": "CE",
+  "name": "Civil Engineering",
+  "match": "\\bCE\\b|Civil Engineering",
+  "file": "data/civil/routine.json",
+  "exams": "data/civil/exams.json",
+  "faculty": "data/civil/faculty.json",
+  "facultyPage": "civil"
+ },
+ {
+  "id": "te",
+  "short": "TE",
+  "name": "Textile Engineering",
+  "match": "Textile Engineering|\\bTE\\b",
+  "file": "data/te/routine.json",
+  "exams": "data/te/exams.json",
+  "faculty": "data/te/faculty.json",
+  "facultyPage": "te"
+ },
+ {
+  "id": "arch",
+  "short": "ARCH",
+  "name": "Architecture",
+  "match": "Architecture|\\bARCH\\b",
+  "file": "data/arch/routine.json",
+  "exams": "data/arch/exams.json",
+  "faculty": "data/arch/faculty.json",
+  "facultyPage": "arch"
+ },
+ {
+  "id": "rme",
+  "short": "RME",
+  "name": "Robotics and Mechatronics Engineering",
+  "match": "\\bRME\\b|Robotics (and|&) Mechatronics Engineering",
+  "file": "data/rme/routine.json",
+  "exams": "data/rme/exams.json",
+  "faculty": "data/rme/faculty.json",
+  "facultyPage": "rme"
+ },
+ {
+  "id": "nfe",
+  "short": "NFE",
+  "name": "Nutrition and Food Engineering",
+  "match": "\\bNFE\\b|Nutrition (and|&) Food Engineering",
+  "file": "data/nfe/routine.json",
+  "exams": "data/nfe/exams.json",
+  "faculty": "data/nfe/faculty.json",
+  "facultyPage": "nfe"
+ },
+ {
+  "id": "geb",
+  "short": "GEB",
+  "name": "Genetic Engineering and Biotechnology",
+  "match": "\\bGEB\\b|Genetic Engineering (and|&) Biotechnology",
+  "file": "data/geb/routine.json",
+  "exams": "data/geb/exams.json",
+  "faculty": "data/geb/faculty.json",
+  "facultyPage": "geb"
+ },
+ {
+  "id": "pharmacy",
+  "short": "PHARM",
+  "name": "Pharmacy",
+  "match": "Pharmacy",
+  "file": "data/pharmacy/routine.json",
+  "exams": "data/pharmacy/exams.json",
+  "faculty": "data/pharmacy/faculty.json",
+  "facultyPage": "pharmacy"
+ },
+ {
+  "id": "ph",
+  "short": "PH",
+  "name": "Public Health",
+  "match": "\\bPH\\b|Public Health",
+  "file": "data/ph/routine.json",
+  "exams": "data/ph/exams.json",
+  "faculty": "data/ph/faculty.json",
+  "facultyPage": "ph"
+ },
+ {
+  "id": "agri",
+  "short": "AGRI",
+  "name": "Agricultural Science",
+  "match": "\\bAGRI\\b|Agricultural Science",
+  "file": "data/agri/routine.json",
+  "exams": "data/agri/exams.json",
+  "faculty": "data/agri/faculty.json",
+  "facultyPage": "agri"
+ },
+ {
+  "id": "fisheries",
+  "short": "FISH",
+  "name": "Fisheries",
+  "match": "Fisheries",
+  "file": "data/fisheries/routine.json",
+  "exams": "data/fisheries/exams.json",
+  "faculty": "data/fisheries/faculty.json",
+  "facultyPage": "fisheries"
+ },
+ {
+  "id": "esdm",
+  "short": "ESDM",
+  "name": "Environmental Science and Disaster Management",
+  "match": "\\bESDM\\b|Environmental Science (and|&) Disaster Management",
+  "file": "data/esdm/routine.json",
+  "exams": "data/esdm/exams.json",
+  "faculty": "data/esdm/faculty.json",
+  "facultyPage": "esdm"
+ },
+ {
+  "id": "pess",
+  "short": "PESS",
+  "name": "Physical Education and Sports Science",
+  "match": "\\bPESS\\b|Physical Education (and|&) Sports Science",
+  "file": "data/pess/routine.json",
+  "exams": "data/pess/exams.json",
+  "faculty": "data/pess/faculty.json",
+  "facultyPage": "pess"
+ },
+ {
+  "id": "dba",
+  "short": "BBA",
+  "name": "Business Administration",
+  "match": "\\bBBA\\b|\\bDBA\\b|Business Administration",
+  "file": "data/dba/routine.json",
+  "exams": "data/dba/exams.json",
+  "faculty": "data/dba/faculty.json",
+  "facultyPage": "dba"
+ },
+ {
+  "id": "mgt",
+  "short": "MGT",
+  "name": "Management",
+  "match": "(Dept\\.?|Department) of Management|\\bMGT\\b",
+  "file": "data/mgt/routine.json",
+  "exams": "data/mgt/exams.json",
+  "faculty": "data/mgt/faculty.json",
+  "facultyPage": "mgt"
+ },
+ {
+  "id": "act",
+  "short": "ACT",
+  "name": "Accounting",
+  "match": "(Dept\\.?|Department) of Accounting|\\bACT\\b",
+  "file": "data/act/routine.json",
+  "exams": "data/act/exams.json",
+  "faculty": "data/act/faculty.json",
+  "facultyPage": "act"
+ },
+ {
+  "id": "fin",
+  "short": "FIN",
+  "name": "Finance and Banking",
+  "match": "\\bFIN\\b|Finance (and|&) Banking",
+  "file": "data/fin/routine.json",
+  "exams": "data/fin/exams.json",
+  "faculty": "data/fin/faculty.json",
+  "facultyPage": "fin"
+ },
+ {
+  "id": "mkt",
+  "short": "MKT",
+  "name": "Marketing",
+  "match": "(Dept\\.?|Department) of Marketing|\\bMKT\\b",
+  "file": "data/mkt/routine.json",
+  "exams": "data/mkt/exams.json",
+  "faculty": "data/mkt/faculty.json",
+  "facultyPage": "mkt"
+ },
+ {
+  "id": "re",
+  "short": "RE",
+  "name": "Real Estate",
+  "match": "Real Estate",
+  "file": "data/re/routine.json",
+  "exams": "data/re/exams.json",
+  "faculty": "data/re/faculty.json",
+  "facultyPage": "re"
+ },
+ {
+  "id": "thm",
+  "short": "THM",
+  "name": "Tourism and Hospitality Management",
+  "match": "\\bTHM\\b|Tourism (and|&) Hospitality Management",
+  "file": "data/thm/routine.json",
+  "exams": "data/thm/exams.json",
+  "faculty": "data/thm/faculty.json",
+  "facultyPage": "thm"
+ },
+ {
+  "id": "ie",
+  "short": "IE",
+  "name": "Innovation and Entrepreneurship",
+  "match": "Innovation (and|&) Entrepreneurship",
+  "file": "data/ie/routine.json",
+  "exams": "data/ie/exams.json",
+  "faculty": "data/ie/faculty.json",
+  "facultyPage": "ie"
+ },
+ {
+  "id": "english",
+  "short": "ENG",
+  "name": "English",
+  "match": "(Dept\\.?|Department) of English|\\bENG\\b",
+  "file": "data/english/routine.json",
+  "exams": "data/english/exams.json",
+  "faculty": "data/english/faculty.json",
+  "facultyPage": "english"
+ },
+ {
+  "id": "law",
+  "short": "LAW",
+  "name": "Law",
+  "match": "(Dept\\.?|Department) of Law|\\bLLB\\b|\\bLAW\\b",
+  "file": "data/law/routine.json",
+  "exams": "data/law/exams.json",
+  "faculty": "data/law/faculty.json",
+  "facultyPage": "law"
+ },
+ {
+  "id": "jmc",
+  "short": "JMC",
+  "name": "Journalism, Media and Communication",
+  "match": "\\bJMC\\b|Journalism Media (and|&) Communication",
+  "file": "data/jmc/routine.json",
+  "exams": "data/jmc/exams.json",
+  "faculty": "data/jmc/faculty.json",
+  "facultyPage": "jmc"
+ },
+ {
+  "id": "ds",
+  "short": "DS",
+  "name": "Development Studies",
+  "match": "Development Studies",
+  "file": "data/ds/routine.json",
+  "exams": "data/ds/exams.json",
+  "faculty": "data/ds/faculty.json",
+  "facultyPage": "ds"
+ },
+ {
+  "id": "islm",
+  "short": "ISLM",
+  "name": "Information Science and Library Management",
+  "match": "\\bISLM\\b|Information Science (and|&) Library Management",
+  "file": "data/islm/routine.json",
+  "exams": "data/islm/exams.json",
+  "faculty": "data/islm/faculty.json",
+  "facultyPage": "islm"
+ },
+ {
+  "id": "icte",
+  "short": "ICTE",
+  "name": "ICT Education",
+  "match": "\\bICTE\\b|ICT Education",
+  "file": "data/icte/routine.json",
+  "exams": "data/icte/exams.json",
+  "faculty": "data/icte/faculty.json",
+  "facultyPage": "icte"
+ }
+]

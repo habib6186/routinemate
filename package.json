@@ -1,0 +1,16 @@
+{
+  "name": "routinemate",
+  "version": "1.0.0",
+  "description": "Class routine finder for DIU students: section, teacher, room, course and free rooms.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node --test tests/*.test.mjs",
+    "build-data": "node tools/build-data.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "pdfjs-dist": "^6.5.438"
+  }
+}
